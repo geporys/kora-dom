@@ -88,7 +88,7 @@ const Advantage = () => {
                       className={classes.rightButton}
                       color={activeStep === steps.length - 1 ? 'secondary' : 'primary'}
                       onClick={handleNext}
-                      label={activeStep === steps.length - 1 ? 'СНАЧА́ЛА' : ' Вперед'}
+                      label={activeStep === steps.length - 1 ? 'Сначала' : 'Вперёд'}
                     />
                   </div>
                 </div>

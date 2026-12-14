@@ -23,6 +23,8 @@ const useStyle = makeStyles({
     background: 'rgba(0, 0, 0, 0.6)',
     padding: ({ sizeS }) => (sizeS ? 16 : 8),
     width: '100%',
+    // Let taps on the caption reach the card underneath.
+    pointerEvents: 'none',
   },
 });
 

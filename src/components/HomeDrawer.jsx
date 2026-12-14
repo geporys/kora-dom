@@ -26,7 +26,8 @@ import MoreDetailesDialog from './MoreDetailesDialog';
 const useStyle = makeStyles({
   content: {
     maxWidth: ({ sizeL }) => (sizeL ? 800 : '100%'),
-    padding: '64px 24px 16px',
+    // On small screens the title/price bar is fixed to the bottom; leave room for it.
+    padding: ({ sizeL }) => (sizeL ? '64px 24px 16px' : '64px 24px 120px'),
   },
   image: {
     width: '100%',
@@ -150,7 +151,7 @@ const info = {
   insulation: {
     title: 'Межвенцовый утеплитель премиум',
     text:
-      'Холлофайбер изготавливается из полиэстеровых волокон, при помощи нетканого метода.Материал выпускается в рулонах и пластинах, каждая разновидность имеет своюплотность. Холлофайбер обладает высокими показателями эластичности. Такаяособенность очень удобна при теплоизоляции межвенцовых швов, особенно прииспользовании клееного или профилированного бруса. В таком материале отсутствуютпоры, а значит, при высыхании его может покоробить. Если используется утеплитель из натурального материала, то появление щелей неизбежно. При применении холлофайбера дополнительное уплотнение межвенцовых швов после высыхания бруса не требуется. Волокна этого материала заполнят появившиеся трещины самостоятельно. Кроме высокой степени эластичности холлофайбер обладает и рядом других преимуществ.',
+      'Холлофайбер изготавливается из полиэстеровых волокон, при помощи нетканого метода. Материал выпускается в рулонах и пластинах, каждая разновидность имеет свою плотность. Холлофайбер обладает высокими показателями эластичности. Такая особенность очень удобна при теплоизоляции межвенцовых швов, особенно при использовании клееного или профилированного бруса. В таком материале отсутствуют поры, а значит, при высыхании его может покоробить. Если используется утеплитель из натурального материала, то появление щелей неизбежно. При применении холлофайбера дополнительное уплотнение межвенцовых швов после высыхания бруса не требуется. Волокна этого материала заполнят появившиеся трещины самостоятельно. Кроме высокой степени эластичности холлофайбер обладает и рядом других преимуществ.',
   },
   nodePower: {
     title: 'Пружинный «Узел сила»',
@@ -161,7 +162,7 @@ const info = {
   warmCorner: {
     title: 'Технология «Теплый угол»',
     text:
-      'Тёплый угол – это специальный метод углового соединения в брусе посредством системы «шип-паз». Брус профилированный поставляется на стройплощадку в заготовке длиной6м и там уже опытными плотниками запиливается соединительный узел. Если правильно соблюдены параметры,  угол получается герметичным, и в нём не наблюдаются «мостика холода». Разумеется, дерево запиливается таким образом, чтобы все детали плотно прилегали друг к другу. К этому добавляется давление венцов, и в результате сооружение становится более устойчивым и надёжным. Основным преимуществом данного метода является экономичность, т.к. торцевые части бруса не выступают за стены и клиент не переплачивает за данную кубатуру.',
+      'Тёплый угол – это специальный метод углового соединения в брусе посредством системы «шип-паз». Брус профилированный поставляется на стройплощадку в заготовке длиной 6 м и там уже опытными плотниками запиливается соединительный узел. Если правильно соблюдены параметры,  угол получается герметичным, и в нём не наблюдаются «мостиков холода». Разумеется, дерево запиливается таким образом, чтобы все детали плотно прилегали друг к другу. К этому добавляется давление венцов, и в результате сооружение становится более устойчивым и надёжным. Основным преимуществом данного метода является экономичность, т.к. торцевые части бруса не выступают за стены и клиент не переплачивает за данную кубатуру.',
     img: 'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/hotCorn.png',
   },
   bowl: {
@@ -194,11 +195,12 @@ const items = ({ size, openDialog }) => [
     text: 'Межвенцовый утеплитель «Премиум»',
     content: (
       <Chip
-        onClick={() => {
+        onClick={(e) => {
+          e.preventDefault();
           openDialog(info.insulation);
         }}
         size="small"
-        label="Подробней"
+        label="Подробнее"
       />
     ),
   },
@@ -206,11 +208,12 @@ const items = ({ size, openDialog }) => [
     text: 'Пружинный «Узел Сила»',
     content: (
       <Chip
-        onClick={() => {
+        onClick={(e) => {
+          e.preventDefault();
           openDialog(info.nodePower);
         }}
         size="small"
-        label="Подробней"
+        label="Подробнее"
       />
     ),
   },
@@ -251,7 +254,7 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
     makeOrder({
       comment: `${home.title} / ${state.size ? '145x195' : '145x145'} / ${
         state.bowl ? 'Чаша присутствует' : 'Чаша отсутствует'
-      } / ${state.drying ? 'Камерная сушка' : 'Естественная влажность'}`,
+      } / ${state.drying ? 'Камерная сушка' : 'Естественная влажность'} / ${totalPrice} ₽`,
     });
     setTimeout(() => {
       onClose();
@@ -278,7 +281,7 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
         {home && (
           <div className={classes.content}>
             <div className={classes.header}>
-              <IconButton onClick={onClose}>
+              <IconButton onClick={onClose} aria-label="Закрыть">
                 <ArrowForward style={{ fontSize: 36 }} />
               </IconButton>
             </div>
@@ -298,7 +301,7 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
                 onClick={handleClick}
                 variant="outlined"
                 className={classes.price}
-                label={totalPrice + ' ₽'}
+                label={`Заказать · ${totalPrice} ₽`}
               />
             </div>
             <div className={classes.description}>
@@ -314,7 +317,7 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
                 <div className={classes.props + ' ' + classes.firstProps}>
                   <Typography variant={sizeM ? 'h5' : 'subtitle2'}>{home.rooms}</Typography>
                   <Typography className={classes.label} variant="subtitle2">
-                    {home.rooms > 4 ? 'Спален' : 'Спальни'}
+                    {home.rooms === 1 ? 'Спальня' : home.rooms > 4 ? 'Спален' : 'Спальни'}
                   </Typography>
                 </div>
               )}
@@ -328,7 +331,7 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
             <div className={classes.params}>
               <FormControl component="fieldset">
                 <FormLabel component="legend">Брус</FormLabel>
-                <RadioGroup aria-label="gender" name="gender1" value={state.size}>
+                <RadioGroup aria-label="Брус" name="size" value={state.size}>
                   <FormControlLabel
                     value=""
                     control={
@@ -375,7 +378,7 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
                 <div className={classes.formLabel}>
                   <FormLabel component="legend">Угол</FormLabel>
                 </div>
-                <RadioGroup aria-label="gender" name="gender2" value={state.bowl}>
+                <RadioGroup aria-label="Угол" name="bowl" value={state.bowl}>
                   <FormControlLabel
                     value=""
                     control={
@@ -398,11 +401,12 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
                       <div className={classes.labelImg}>
                         Теплый угол{' '}
                         <Chip
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.preventDefault();
                             openDialog(info.warmCorner);
                           }}
                           size="small"
-                          label="Подробней"
+                          label="Подробнее"
                         />
                       </div>
                     }
@@ -430,11 +434,12 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
                         {' '}
                         В чашу{' '}
                         <Chip
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.preventDefault();
                             openDialog(info.bowl);
                           }}
                           size="small"
-                          label="Подробней"
+                          label="Подробнее"
                         />
                       </div>
                     }
@@ -444,29 +449,31 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
               <FormControl className={classes.lastFormControl} component="fieldset">
                 <FormLabel component="legend">Влажность</FormLabel>
                 <RadioGroup
-                  aria-label="gender"
-                  name="gender3"
+                  aria-label="Влажность"
+                  name="drying"
                   value={state.drying}
                   onChange={handleChange('drying')}
                 >
                   <div className={classes.formLabel}>
                     <FormControlLabel value="" control={<Radio />} label="Естественная влажность" />{' '}
                     <Chip
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.preventDefault();
                         openDialog(info.naturalHumidity);
                       }}
                       size="small"
-                      label="Подробней"
+                      label="Подробнее"
                     />{' '}
                   </div>
                   <div className={classes.formLabel}>
                     <FormControlLabel value="Drying" control={<Radio />} label="Камерная сушка" />{' '}
                     <Chip
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.preventDefault();
                         openDialog(info.chamberDrying);
                       }}
                       size="small"
-                      label="Подробней"
+                      label="Подробнее"
                     />{' '}
                   </div>
                 </RadioGroup>
@@ -478,7 +485,7 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
                 <Typography>Уточняется по телефону</Typography>
               </FormControl>
               <FormControl component="fieldset">
-                <FormLabel component="legend">Фундмаент</FormLabel>
+                <FormLabel component="legend">Фундамент</FormLabel>
                 <Typography>Уточняется по телефону</Typography>
               </FormControl>
             </div>
