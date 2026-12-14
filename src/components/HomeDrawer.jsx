@@ -302,18 +302,22 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
               />
             </div>
             <div className={classes.description}>
-              <div className={classes.props + ' ' + classes.firstProps}>
-                <Typography variant={sizeM ? 'h5' : 'subtitle2'}>{home.size + ' м2'}</Typography>
-                <Typography className={classes.label} variant="subtitle2">
-                  Площадь
-                </Typography>
-              </div>
-              <div className={classes.props + ' ' + classes.firstProps}>
-                <Typography variant={sizeM ? 'h5' : 'subtitle2'}>{home.rooms}</Typography>
-                <Typography className={classes.label} variant="subtitle2">
-                  {home.rooms > 4 ? 'Спален' : 'Спальни'}
-                </Typography>
-              </div>
+              {home.size && (
+                <div className={classes.props + ' ' + classes.firstProps}>
+                  <Typography variant={sizeM ? 'h5' : 'subtitle2'}>{home.size + ' м2'}</Typography>
+                  <Typography className={classes.label} variant="subtitle2">
+                    Площадь
+                  </Typography>
+                </div>
+              )}
+              {home.rooms && (
+                <div className={classes.props + ' ' + classes.firstProps}>
+                  <Typography variant={sizeM ? 'h5' : 'subtitle2'}>{home.rooms}</Typography>
+                  <Typography className={classes.label} variant="subtitle2">
+                    {home.rooms > 4 ? 'Спален' : 'Спальни'}
+                  </Typography>
+                </div>
+              )}
               <div className={classes.props}>
                 <Typography variant={sizeM ? 'h5' : 'subtitle2'}>{home.floors}</Typography>
                 <Typography className={classes.label} variant="subtitle2">
