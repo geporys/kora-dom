@@ -59,6 +59,10 @@ const useStyle = makeStyles({
     display: 'flex',
     justifyContent: 'flex-end',
   },
+  about: {
+    paddingTop: 24,
+    whiteSpace: 'pre-line',
+  },
   description: {
     paddingTop: 24,
     display: 'flex',
@@ -252,7 +256,9 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
 
   const handleClick = () => {
     makeOrder({
-      comment: `${home.title} / ${state.size ? '145x195' : '145x145'} / ${
+      comment: `${home.title} / ${
+        home.timberChoice === false ? '' : `${state.size ? '145x195' : '145x145'} / `
+      }${
         state.bowl ? 'Чаша присутствует' : 'Чаша отсутствует'
       } / ${state.drying ? 'Камерная сушка' : 'Естественная влажность'} / ${totalPrice} ₽`,
     });
@@ -328,52 +334,56 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
                 </Typography>
               </div>
             </div>
+            {home.about && <Typography className={classes.about}>{home.about}</Typography>}
             <div className={classes.params}>
-              <FormControl component="fieldset">
-                <FormLabel component="legend">Брус</FormLabel>
-                <RadioGroup aria-label="Брус" name="size" value={state.size}>
-                  <FormControlLabel
-                    value=""
-                    control={
-                      <div className={classes.radioWithPhoto}>
-                        <Radio
-                          value=""
-                          checked={state.size === ''}
-                          onChange={handleChange('size')}
-                        />{' '}
-                        <img
-                          alt=""
-                          className={classes.radioImg}
-                          src={
-                            'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/ds145.png'
-                          }
-                        />
-                      </div>
-                    }
-                    label="145x145"
-                  />
-                  <FormControlLabel
-                    value="LSize"
-                    control={
-                      <div className={classes.radioWithPhoto}>
-                        <Radio
-                          value="LSize"
-                          checked={state.size === 'LSize'}
-                          onChange={handleChange('size')}
-                        />
-                        <img
-                          alt=""
-                          className={classes.radioImg}
-                          src={
-                            'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/ds195.png'
-                          }
-                        />
-                      </div>
-                    }
-                    label="145x195"
-                  />
-                </RadioGroup>
-              </FormControl>
+              {/* Projects with a fixed wall material set timberChoice: false in home.json. */}
+              {home.timberChoice !== false && (
+                <FormControl component="fieldset">
+                  <FormLabel component="legend">Брус</FormLabel>
+                  <RadioGroup aria-label="Брус" name="size" value={state.size}>
+                    <FormControlLabel
+                      value=""
+                      control={
+                        <div className={classes.radioWithPhoto}>
+                          <Radio
+                            value=""
+                            checked={state.size === ''}
+                            onChange={handleChange('size')}
+                          />{' '}
+                          <img
+                            alt=""
+                            className={classes.radioImg}
+                            src={
+                              'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/ds145.png'
+                            }
+                          />
+                        </div>
+                      }
+                      label="145x145"
+                    />
+                    <FormControlLabel
+                      value="LSize"
+                      control={
+                        <div className={classes.radioWithPhoto}>
+                          <Radio
+                            value="LSize"
+                            checked={state.size === 'LSize'}
+                            onChange={handleChange('size')}
+                          />
+                          <img
+                            alt=""
+                            className={classes.radioImg}
+                            src={
+                              'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/ds195.png'
+                            }
+                          />
+                        </div>
+                      }
+                      label="145x195"
+                    />
+                  </RadioGroup>
+                </FormControl>
+              )}
               <FormControl component="fieldset">
                 <div className={classes.formLabel}>
                   <FormLabel component="legend">Угол</FormLabel>
