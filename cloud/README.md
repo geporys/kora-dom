@@ -30,6 +30,13 @@ Edit `kora-dom/home.json` in the `for-projects` bucket. Upload it with
 No rebuild is needed. Each house needs `id`, `imgs`, `title`, `description`, `floors`
 and all eight price keys (`price`, `withBowl`, `withDrying`, `withBowlDrying`, `withLSize`,
 `withLSizeBowl`, `withLSizeDrying`, `withAll`). `size` and `rooms` are optional.
+Optional fields:
+- `about`: a longer description, shown in the house card under the specs.
+- `timberChoice: false`: hides the 145x145 / 145x195 timber picker. Use it for projects
+  with a fixed wall material; the `withLSize*` prices are then never used.
+
+The list order in the file is the order on the site. A copy of each previous version
+is kept next to it as `home.backup-YYYY-MM-DD.json`.
 
 ## Update the order function
 
