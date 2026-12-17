@@ -160,7 +160,7 @@ const info = {
   nodePower: {
     title: 'Пружинный «Узел сила»',
     text:
-      'Современный крепежный элемент пружинный узел «Сила» внешне напоминает саморез длиной 16 – 28 см с пружиной в его верхней части. Изготавливается он из нержавеющей прочной стали и оцинкован полностью либо частично (помимо пружины). Это позволяет избежать образования ржавчины на пружинном узле, а в дальнейшем гниения и разрушения деревянного материала. Использовать пружинные узлы «Сила» можно для деревянных зданий, изготовленных из любого строительного материала. Данные элементы не только сохраняют геометрию конструкции, но и утепляют ее, препятствуя образованию межвенцовых щелей. Они скрепляют брус между собой, благодаря чему между венцами не образуются зазоры. Пружинный узел «Сила» прижимает брус между собой с силой 130 кгс. На венец нужно уложить около 4-х данных элементов, таким образом, на него будет действовать сила, составляющая 520 кгс. Эта нагрузка и не позволяет образовываться щелям и зазорам между венцами.',
+      'Современный крепежный элемент пружинный узел «Сила» внешне напоминает саморез длиной 16 – 28 см с пружиной в его верхней части. Изготавливается он из нержавеющей прочной стали и оцинкован полностью либо частично (помимо пружины). Это позволяет избежать образования ржавчины на пружинном узле, а в дальнейшем гниения и разрушения древесины. Использовать пружинные узлы «Сила» можно для домов из любого вида бруса. Данные элементы не только сохраняют геометрию конструкции, но и утепляют ее, препятствуя образованию межвенцовых щелей. Они скрепляют брус между собой, благодаря чему между венцами не образуются зазоры. Пружинный узел «Сила» прижимает брус между собой с силой 130 кгс. На венец нужно уложить около 4-х данных элементов, таким образом, на него будет действовать сила, составляющая 520 кгс. Эта нагрузка и не позволяет образовываться щелям и зазорам между венцами.',
     img: 'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/nodePower.png',
   },
   warmCorner: {
@@ -254,13 +254,17 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
     setState(initialState);
   }, [open]);
 
+  // Brick and block houses (material: 'stone' in home.json) have no timber options.
+  const isStone = Boolean(home && home.material === 'stone');
+
   const handleClick = () => {
+    const options = isStone
+      ? ''
+      : `${home.timberChoice === false ? '' : `${state.size ? '145x195' : '145x145'} / `}${
+          state.bowl ? 'Чаша присутствует' : 'Чаша отсутствует'
+        } / ${state.drying ? 'Камерная сушка' : 'Естественная влажность'} / `;
     makeOrder({
-      comment: `${home.title} / ${
-        home.timberChoice === false ? '' : `${state.size ? '145x195' : '145x145'} / `
-      }${
-        state.bowl ? 'Чаша присутствует' : 'Чаша отсутствует'
-      } / ${state.drying ? 'Камерная сушка' : 'Естественная влажность'} / ${totalPrice} ₽`,
+      comment: `${home.title} / ${options}${totalPrice} ₽`,
     });
     setTimeout(() => {
       onClose();
@@ -335,160 +339,162 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
               </div>
             </div>
             {home.about && <Typography className={classes.about}>{home.about}</Typography>}
-            <div className={classes.params}>
-              {/* Projects with a fixed wall material set timberChoice: false in home.json. */}
-              {home.timberChoice !== false && (
+            {!isStone && (
+              <div className={classes.params}>
+                {/* Projects with a fixed wall material set timberChoice: false in home.json. */}
+                {home.timberChoice !== false && (
+                  <FormControl component="fieldset">
+                    <FormLabel component="legend">Брус</FormLabel>
+                    <RadioGroup aria-label="Брус" name="size" value={state.size}>
+                      <FormControlLabel
+                        value=""
+                        control={
+                          <div className={classes.radioWithPhoto}>
+                            <Radio
+                              value=""
+                              checked={state.size === ''}
+                              onChange={handleChange('size')}
+                            />{' '}
+                            <img
+                              alt=""
+                              className={classes.radioImg}
+                              src={
+                                'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/ds145.png'
+                              }
+                            />
+                          </div>
+                        }
+                        label="145x145"
+                      />
+                      <FormControlLabel
+                        value="LSize"
+                        control={
+                          <div className={classes.radioWithPhoto}>
+                            <Radio
+                              value="LSize"
+                              checked={state.size === 'LSize'}
+                              onChange={handleChange('size')}
+                            />
+                            <img
+                              alt=""
+                              className={classes.radioImg}
+                              src={
+                                'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/ds195.png'
+                              }
+                            />
+                          </div>
+                        }
+                        label="145x195"
+                      />
+                    </RadioGroup>
+                  </FormControl>
+                )}
                 <FormControl component="fieldset">
-                  <FormLabel component="legend">Брус</FormLabel>
-                  <RadioGroup aria-label="Брус" name="size" value={state.size}>
+                  <div className={classes.formLabel}>
+                    <FormLabel component="legend">Угол</FormLabel>
+                  </div>
+                  <RadioGroup aria-label="Угол" name="bowl" value={state.bowl}>
                     <FormControlLabel
                       value=""
                       control={
                         <div className={classes.radioWithPhoto}>
                           <Radio
                             value=""
-                            checked={state.size === ''}
-                            onChange={handleChange('size')}
+                            checked={state.bowl === ''}
+                            onChange={handleChange('bowl')}
                           />{' '}
                           <img
                             alt=""
                             className={classes.radioImg}
                             src={
-                              'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/ds145.png'
+                              'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/hotCorn.png'
                             }
                           />
                         </div>
                       }
-                      label="145x145"
+                      label={
+                        <div className={classes.labelImg}>
+                          Теплый угол{' '}
+                          <Chip
+                            onClick={(e) => {
+                              e.preventDefault();
+                              openDialog(info.warmCorner);
+                            }}
+                            size="small"
+                            label="Подробнее"
+                          />
+                        </div>
+                      }
                     />
                     <FormControlLabel
-                      value="LSize"
+                      value="Bowl"
                       control={
                         <div className={classes.radioWithPhoto}>
                           <Radio
-                            value="LSize"
-                            checked={state.size === 'LSize'}
-                            onChange={handleChange('size')}
+                            value="Bowl"
+                            checked={state.bowl === 'Bowl'}
+                            onChange={handleChange('bowl')}
                           />
                           <img
                             alt=""
                             className={classes.radioImg}
                             src={
-                              'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/ds195.png'
+                              'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/bowl.png'
                             }
                           />
                         </div>
                       }
-                      label="145x195"
+                      label={
+                        <div className={classes.labelImg}>
+                          {' '}
+                          В чашу{' '}
+                          <Chip
+                            onClick={(e) => {
+                              e.preventDefault();
+                              openDialog(info.bowl);
+                            }}
+                            size="small"
+                            label="Подробнее"
+                          />
+                        </div>
+                      }
                     />
                   </RadioGroup>
                 </FormControl>
-              )}
-              <FormControl component="fieldset">
-                <div className={classes.formLabel}>
-                  <FormLabel component="legend">Угол</FormLabel>
-                </div>
-                <RadioGroup aria-label="Угол" name="bowl" value={state.bowl}>
-                  <FormControlLabel
-                    value=""
-                    control={
-                      <div className={classes.radioWithPhoto}>
-                        <Radio
-                          value=""
-                          checked={state.bowl === ''}
-                          onChange={handleChange('bowl')}
-                        />{' '}
-                        <img
-                          alt=""
-                          className={classes.radioImg}
-                          src={
-                            'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/hotCorn.png'
-                          }
-                        />
-                      </div>
-                    }
-                    label={
-                      <div className={classes.labelImg}>
-                        Теплый угол{' '}
-                        <Chip
-                          onClick={(e) => {
-                            e.preventDefault();
-                            openDialog(info.warmCorner);
-                          }}
-                          size="small"
-                          label="Подробнее"
-                        />
-                      </div>
-                    }
-                  />
-                  <FormControlLabel
-                    value="Bowl"
-                    control={
-                      <div className={classes.radioWithPhoto}>
-                        <Radio
-                          value="Bowl"
-                          checked={state.bowl === 'Bowl'}
-                          onChange={handleChange('bowl')}
-                        />
-                        <img
-                          alt=""
-                          className={classes.radioImg}
-                          src={
-                            'https://storage.yandexcloud.net/for-projects/kora-dom/lamess/bowl.png'
-                          }
-                        />
-                      </div>
-                    }
-                    label={
-                      <div className={classes.labelImg}>
-                        {' '}
-                        В чашу{' '}
-                        <Chip
-                          onClick={(e) => {
-                            e.preventDefault();
-                            openDialog(info.bowl);
-                          }}
-                          size="small"
-                          label="Подробнее"
-                        />
-                      </div>
-                    }
-                  />
-                </RadioGroup>
-              </FormControl>
-              <FormControl className={classes.lastFormControl} component="fieldset">
-                <FormLabel component="legend">Влажность</FormLabel>
-                <RadioGroup
-                  aria-label="Влажность"
-                  name="drying"
-                  value={state.drying}
-                  onChange={handleChange('drying')}
-                >
-                  <div className={classes.formLabel}>
-                    <FormControlLabel value="" control={<Radio />} label="Естественная влажность" />{' '}
-                    <Chip
-                      onClick={(e) => {
-                        e.preventDefault();
-                        openDialog(info.naturalHumidity);
-                      }}
-                      size="small"
-                      label="Подробнее"
-                    />{' '}
-                  </div>
-                  <div className={classes.formLabel}>
-                    <FormControlLabel value="Drying" control={<Radio />} label="Камерная сушка" />{' '}
-                    <Chip
-                      onClick={(e) => {
-                        e.preventDefault();
-                        openDialog(info.chamberDrying);
-                      }}
-                      size="small"
-                      label="Подробнее"
-                    />{' '}
-                  </div>
-                </RadioGroup>
-              </FormControl>
-            </div>
+                <FormControl className={classes.lastFormControl} component="fieldset">
+                  <FormLabel component="legend">Влажность</FormLabel>
+                  <RadioGroup
+                    aria-label="Влажность"
+                    name="drying"
+                    value={state.drying}
+                    onChange={handleChange('drying')}
+                  >
+                    <div className={classes.formLabel}>
+                      <FormControlLabel value="" control={<Radio />} label="Естественная влажность" />{' '}
+                      <Chip
+                        onClick={(e) => {
+                          e.preventDefault();
+                          openDialog(info.naturalHumidity);
+                        }}
+                        size="small"
+                        label="Подробнее"
+                      />{' '}
+                    </div>
+                    <div className={classes.formLabel}>
+                      <FormControlLabel value="Drying" control={<Radio />} label="Камерная сушка" />{' '}
+                      <Chip
+                        onClick={(e) => {
+                          e.preventDefault();
+                          openDialog(info.chamberDrying);
+                        }}
+                        size="small"
+                        label="Подробнее"
+                      />{' '}
+                    </div>
+                  </RadioGroup>
+                </FormControl>
+              </div>
+            )}
             <div className={classes.additionalParams}>
               <FormControl className={classes.firstFormControl} component="fieldset">
                 <FormLabel component="legend">Кровля</FormLabel>
@@ -501,12 +507,14 @@ const HomeDrawer = ({ home, open, onClose, makeOrder }) => {
             </div>
             <List className={classes.list}>
               <FormLabel component="legend">Что входит в заказ?</FormLabel>
-              {items({ size: state.size, openDialog }).map((item, index) => (
-                <ListItem className={classes.listItem} key={index} button>
-                  <ListItemText primary={item.text} />
-                  {item.content}
-                </ListItem>
-              ))}
+              {isStone && <Typography>Уточняется по телефону</Typography>}
+              {!isStone &&
+                items({ size: state.size, openDialog }).map((item, index) => (
+                  <ListItem className={classes.listItem} key={index} button>
+                    <ListItemText primary={item.text} />
+                    {item.content}
+                  </ListItem>
+                ))}
             </List>
           </div>
         )}
