@@ -8,7 +8,7 @@ Everything lives in the folder `default` (b1goa7ukvdvo2v84g7ok) of the cloud `cl
 | House catalog and photos | bucket `for-projects`, `kora-dom/home.json` and `kora-dom/houses/` (older photos in `kora-dom/homeN/`) |
 | DNS | Cloud DNS zone `koradom-ru`: ANAME to the bucket, ACME and Postbox DKIM records, Google Search Console TXT |
 | HTTPS | Certificate Manager, Let's Encrypt certificate `koradom-ru`, attached to the bucket |
-| www.koradom.ru | Bucket `www.koradom.ru` redirects every request to `https://koradom.ru` (301); certificate `www-koradom-ru`; CNAME `www` in the zone |
+| www.koradom.ru | Bucket `www.koradom.ru` redirects every request to `https://koradom.ru` (301, keeps the path, drops the query string); certificate `www-koradom-ru`; CNAME `www` in the zone |
 | Order form | Cloud Function `koradom-order` (code in `order-function/`), public, runs as service account `koradom-mailer` |
 | Order emails | Cloud Postbox address `koradom.ru`, sends from `noreply@koradom.ru` to `ger266.u@yandex.ru` |
 
