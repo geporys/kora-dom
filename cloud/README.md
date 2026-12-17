@@ -23,6 +23,23 @@ Then upload `build/` with `cloud/deploy-site.sh build` from any machine with the
 for example Cloud Shell in the console. The script sets the right content types and cache headers;
 uploading through the console web page does not, and the site then loads without styles.
 
+## Search engines
+
+- `public/robots.txt` and `public/sitemap.xml` go out with every deploy. The site is one page,
+  so the sitemap has one URL; change its `lastmod` when the page text changes.
+- To change only these two files, upload them alone instead of a full deploy:
+
+  ```bash
+  yc storage s3 cp public/robots.txt s3://koradom.ru/robots.txt --content-type 'text/plain; charset=utf-8' --cache-control no-cache
+  yc storage s3 cp public/sitemap.xml s3://koradom.ru/sitemap.xml --content-type 'application/xml; charset=utf-8' --cache-control no-cache
+  ```
+
+- A missing path returns 404 with the page as its body (the bucket's error document), so typos in
+  links do not create duplicate pages in search.
+- The text inside `<div id="root">` in `public/index.html` is for robots and visitors without
+  JavaScript; React replaces it on start. Keep it in step with the page, and never hide it with
+  CSS (off-screen, `display: none`): Yandex and Google treat hidden text as spam.
+
 ## Add or change houses
 
 Edit `kora-dom/home.json` in the `for-projects` bucket. Upload it with
