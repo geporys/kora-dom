@@ -1,15 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from './icons';
-import { usePhotoFits } from './photoFit';
+import { fitFor, usePictures } from './photoFit';
+
+// Frame proportions, as in index.css: the stage, and a thumbnail inside its border.
+const STAGE = 3 / 2;
+const THUMB = 4 / 3;
 
 const Gallery = ({ images, title, startIndex = 0 }) => {
   const [index, setIndex] = useState(startIndex);
-  const [fits, measure] = usePhotoFits();
+  const [pictures, measure] = usePictures();
   const touchX = useRef(null);
   const thumbs = useRef(null);
   const count = images.length;
   const src = images[index];
-  const fit = fits[src];
+  const fit = fitFor(pictures[src], STAGE);
 
   useEffect(() => setIndex(startIndex), [images, startIndex]);
 
@@ -84,7 +88,7 @@ const Gallery = ({ images, title, startIndex = 0 }) => {
       {count > 1 && (
         <div className="gallery__thumbs" ref={thumbs}>
           {images.map((image, i) => {
-            const thumbFit = fits[image];
+            const thumbFit = fitFor(pictures[image], THUMB);
             return (
               <button
                 key={image}
@@ -100,7 +104,7 @@ const Gallery = ({ images, title, startIndex = 0 }) => {
                   loading="lazy"
                   style={
                     thumbFit && thumbFit.background
-                      ? { objectFit: 'contain', backgroundColor: thumbFit.background }
+                      ? { objectFit: thumbFit.fit, backgroundColor: thumbFit.background }
                       : undefined
                   }
                   onLoad={(e) => measure(image, e.currentTarget)}

@@ -65,7 +65,9 @@ is kept next to it as `home.backup-YYYY-MM-DD.json`.
 Photos go to `kora-dom/houses/`. The first one is the catalog card. The house card shows
 them in a 3:2 frame: landscape photos fill it and lose a little at the edges, portrait
 and square ones sit on a beige background. Plans and facade drawings on a plain white
-or black background are recognised by their edges and are never cropped. The hero
+or black background are recognised by their edges and are shown whole, on their own
+background colour. A 3D plan on a shaded background is zoomed in to fill the frame
+instead (it loses at most a tenth on each side), so no lines show around it. The hero
 pictures open the house whose `imgs` contain them (see `src/site/Hero.jsx`).
 
 ## Update the order function
