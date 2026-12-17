@@ -1,56 +1,65 @@
-import React from 'react';
-import Header from './vue/Header';
-import FirstPage from './vue/FirstPage';
-import Homes from './vue/Homes';
-import About from './vue/About';
-import Advantage from './vue/Advantage';
-import Order from './vue/Order';
-import Reason from './vue/Reason';
-import Questions from './vue/Questions';
-import Map from './vue/Map';
-import scrollToElement from 'scroll-to-element';
-import SnackbarConst from "./components/SnackbarConst";
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Header from './site/Header';
+import Hero from './site/Hero';
+import Catalog from './site/Catalog';
+import { About, Advantages, Faq } from './site/Sections';
+import OrderSection from './site/OrderSection';
+import { Footer, MapSection } from './site/Footer';
+import { Close } from './site/icons';
 
 const App = () => {
-  const [form, setFrom] = React.useState({ comment: '' });
-  const orderRef = React.useRef(null);
-  const homeRef = React.useRef(null);
-  const [stateSnackbar, setStateSnackbar] = React.useState(null);
-  // Only the order description is pre-filled; phone and e-mail stay as the visitor typed them.
-  const makeOrder = (newForm = {}) => {
-    setFrom({ comment: newForm.comment || '' });
-    setStateSnackbar({
-      text: newForm.comment
-        ? 'Описание заказа заполнено автоматически. Оставьте телефон или e-mail, и мы свяжемся с вами.'
-        : 'Оставьте телефон или e-mail и опишите заказ, мы свяжемся с вами.',
-      severity: 'info',
-    });
-    if (orderRef.current) {
-      scrollToElement(orderRef.current);
-    }
-  };
+  const [prefill, setPrefill] = useState({ comment: '' });
+  const [toast, setToast] = useState(null);
+  const phoneRef = useRef(null);
 
-    const handleClose = (props) =>{
-        setStateSnackbar(null);
-    };
+  // Order buttons pre-fill the description; phone and e-mail stay as the visitor typed them.
+  const makeOrder = useCallback((comment = '') => {
+    setPrefill({ comment });
+    setToast(
+      comment
+        ? 'Описание заказа заполнено. Оставьте телефон или e-mail — мы свяжемся с вами.'
+        : null
+    );
+    // Wait a frame so a closing house card has released the page scroll.
+    window.requestAnimationFrame(() => {
+      const section = document.getElementById('order');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+      if (canHover) {
+        window.setTimeout(() => {
+          if (phoneRef.current) phoneRef.current.focus({ preventScroll: true });
+        }, 700);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(() => setToast(null), 7000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   return (
     <>
-      <Header />
-      <FirstPage homeRef={homeRef} makeOrder={makeOrder} />
-      <Homes ref={homeRef} makeOrder={makeOrder} />
-      <About />
-      <Advantage />
-      <Reason />
-      <Questions />
-      <Order ref={orderRef} form={form} />
-      <Map />
-        {stateSnackbar && <SnackbarConst
-          onClose={handleClose}
-          open={Boolean(stateSnackbar)}
-          text={stateSnackbar.text}
-          severity={stateSnackbar.severity}
-      />}
+      <Header onOrder={makeOrder} />
+      <main>
+        <Hero onOrder={makeOrder} />
+        <Catalog onOrder={makeOrder} />
+        <About />
+        <Advantages />
+        <Faq />
+        <OrderSection ref={phoneRef} prefill={prefill} />
+        <MapSection />
+      </main>
+      <Footer />
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+          <button type="button" aria-label="Скрыть" onClick={() => setToast(null)}>
+            <Close size={18} />
+          </button>
+        </div>
+      )}
     </>
   );
 };

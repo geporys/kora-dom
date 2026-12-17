@@ -1,6 +1,17 @@
 # Kora DOM 2.0
 
-A React-based application using Material-UI components and Yandex Maps.
+The KORA DOM website (https://koradom.ru): plain React 16 and CSS, no UI library.
+
+## Code layout
+
+* `src/App.jsx`: the page, section by section.
+* `src/site/`: the sections and components (header, hero, catalog, house card, order form, footer).
+  * `data.js`: the texts (about, advantages, FAQ, kit list, «Подробнее» explanations).
+  * `util.js`: prices and option keys of a house.
+* `src/index.css`: all styles. Colours, fonts and sizes are CSS variables at the top.
+* `src/fonts/`: Manrope and Playfair Display (SIL Open Font License), served from the site itself.
+* `src/contacts.js`: phone, e-mail, address and opening hours.
+* The houses come from `home.json` in Object Storage, not from the code; see `cloud/README.md`.
 
 ## ⚙️ Environment Setup
 
@@ -63,6 +74,12 @@ To create an optimized production build:
 
 ```bash
 npm run build
+```
+
+With Node 17 or newer, `react-scripts@3` needs the legacy OpenSSL provider:
+
+```bash
+NODE_OPTIONS=--openssl-legacy-provider npm run build
 ```
 
 The build output will be in the `build/` folder.
