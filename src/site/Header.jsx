@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ReactComponent as Logo } from './logo.svg';
 import { CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
 import { lockScroll, unlockScroll } from './useDialog';
+import { usePresence } from './motion';
 
 export const NAV = [
   { href: '#homes', label: 'Проекты' },
@@ -14,6 +15,7 @@ export const NAV = [
 const Header = ({ onOrder }) => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, menuShown] = usePresence(menuOpen);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -75,8 +77,12 @@ const Header = ({ onOrder }) => {
           </button>
         </div>
       </header>
-      {menuOpen && (
-        <nav id="mobile-menu" className="mobile-menu" aria-label="Разделы сайта">
+      {menuMounted && (
+        <nav
+          id="mobile-menu"
+          className={`mobile-menu${menuShown ? ' is-shown' : ''}`}
+          aria-label="Разделы сайта"
+        >
           {NAV.map((item) => (
             <a key={item.href} href={item.href} onClick={closeMenu}>
               {item.label}

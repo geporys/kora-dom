@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import Gallery from './Gallery';
 import InfoDialog from './InfoDialog';
 import useDialog from './useDialog';
+import { usePresence } from './motion';
 import { Close } from './icons';
 import { INFO, timberKit } from './data';
 import { isStone, materialLabel, metaLine, optionPrice, plural } from './util';
@@ -38,11 +39,17 @@ const GROUPS = [
 
 const INITIAL = { size: '', bowl: '', drying: '' };
 
-const HouseModal = ({ home, onClose, onOrder }) => {
+const HouseModal = ({ home, shown, onClose, onOrder }) => {
   const panelRef = useRef(null);
   const onKeyDown = useDialog(panelRef, onClose);
   const [choice, setChoice] = useState(INITIAL);
   const [info, setInfo] = useState(null);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [infoMounted, infoShown] = usePresence(infoOpen);
+  const openInfo = (key) => {
+    setInfo(INFO[key]);
+    setInfoOpen(true);
+  };
 
   const stone = isStone(home);
   const groups = stone
@@ -69,7 +76,10 @@ const HouseModal = ({ home, onClose, onOrder }) => {
   ].filter(Boolean);
 
   return ReactDOM.createPortal(
-    <div className="modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className={`modal${shown ? ' is-shown' : ''}`}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div
         ref={panelRef}
         className="modal__panel"
@@ -138,7 +148,7 @@ const HouseModal = ({ home, onClose, onOrder }) => {
                           <button
                             type="button"
                             className="link-btn opt__more"
-                            onClick={() => setInfo(INFO[option.info])}
+                            onClick={() => openInfo(option.info)}
                           >
                             Подробнее
                           </button>
@@ -174,7 +184,7 @@ const HouseModal = ({ home, onClose, onOrder }) => {
                       <button
                         type="button"
                         className="link-btn"
-                        onClick={() => setInfo(INFO[item.info])}
+                        onClick={() => openInfo(item.info)}
                       >
                         Подробнее
                       </button>
@@ -197,7 +207,9 @@ const HouseModal = ({ home, onClose, onOrder }) => {
           </div>
         </div>
       </div>
-      {info && <InfoDialog info={info} onClose={() => setInfo(null)} />}
+      {infoMounted && info && (
+        <InfoDialog info={info} shown={infoShown} onClose={() => setInfoOpen(false)} />
+      )}
     </div>,
     document.body
   );

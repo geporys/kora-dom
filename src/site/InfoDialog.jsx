@@ -4,12 +4,15 @@ import useDialog from './useDialog';
 import { Close } from './icons';
 
 // The «Подробнее» explanation (corner joint, drying, insulation…).
-const InfoDialog = ({ info, onClose }) => {
+const InfoDialog = ({ info, shown, onClose }) => {
   const panelRef = useRef(null);
   const onKeyDown = useDialog(panelRef, onClose);
 
   return ReactDOM.createPortal(
-    <div className="info" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className={`info${shown ? ' is-shown' : ''}`}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div
         ref={panelRef}
         className="info__panel"

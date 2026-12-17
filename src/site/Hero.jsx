@@ -16,11 +16,10 @@ const Hero = ({ onOrder }) => (
     <div className="container">
       <div className="hero__grid">
         <div>
-          <p className="eyebrow">Кострома · доставка по России</p>
           <h1 className="hero__title">Производство и строительство домов</h1>
           <p className="hero__lead">
             Собственное производство полного цикла в Костроме — от лесозаготовки до отгрузки
-            домокомплекта. Строим дома из бруса и кирпича.
+            домокомплекта. Строим дома из бруса и кирпича, доставляем по России.
           </p>
           <div className="hero__actions">
             <a className="btn btn--primary" href="#homes">

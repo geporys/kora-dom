@@ -1,54 +1,33 @@
 import React, { useState } from 'react';
 import { ABOUT, ADVANTAGES, FAQ, REASONS } from './data';
 import { Check } from './icons';
-
-const AboutCard = ({ item, index }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <article className="about-card">
-      <span className="about-card__num">0{index + 1}</span>
-      <h3 className="about-card__title">{item.title}</h3>
-      <p className={`about-card__text${open ? '' : ' about-card__text--clamped'}`}>{item.text}</p>
-      <button
-        type="button"
-        className="link-btn"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
-        {open ? 'Свернуть' : 'Читать полностью'}
-      </button>
-    </article>
-  );
-};
+import { Reveal } from './motion';
 
 export const About = () => (
   <section className="section section--pine" id="about">
     <div className="container">
-      <div className="section__head">
-        <div>
-          <p className="eyebrow">О компании</p>
-          <h2 className="section__title">Сами производим, проектируем и строим</h2>
-        </div>
-        <p className="section__lead">
-          Kora-dom — производственное предприятие полного цикла из Костромы. Весь путь дома, от леса
-          до готовых стен, проходит через наши руки.
-        </p>
-      </div>
+      <Reveal as="h2" className="section__title">
+        Сами производим, проектируем и строим
+      </Reveal>
       <div className="about-grid">
         {ABOUT.map((item, index) => (
-          <AboutCard key={item.title} item={item} index={index} />
+          <Reveal as="article" className="about-card" key={item.title} delay={index * 80}>
+            <span className="about-card__num">0{index + 1}</span>
+            <h3 className="about-card__title">{item.title}</h3>
+            <p className="about-card__text">{item.text}</p>
+          </Reveal>
         ))}
       </div>
-      <ul className="reasons" aria-label="Почему выбирают нас">
+      <Reveal as="ul" className="reasons" aria-label="Почему выбирают нас">
         {REASONS.map((reason) => (
           <li key={reason}>
-            <span className="icon-dot">
-              <Check />
+            <span className="icon-dot icon-dot--sm">
+              <Check size={18} />
             </span>
             {reason}
           </li>
         ))}
-      </ul>
+      </Reveal>
     </div>
   </section>
 );
@@ -56,17 +35,10 @@ export const About = () => (
 export const Advantages = () => (
   <section className="section" id="advantages">
     <div className="container">
-      <div className="section__head">
-        <div>
-          <p className="eyebrow">Преимущества</p>
-          <h2 className="section__title">Почему дом из бруса</h2>
-        </div>
-        <p className="section__lead">
-          Профилированный брус из северного костромского леса: тёплый, быстрый в сборке и красивый
-          без отделки.
-        </p>
-      </div>
-      <div className="adv-grid">
+      <Reveal as="h2" className="section__title">
+        Почему дом из бруса
+      </Reveal>
+      <Reveal className="adv-grid">
         {ADVANTAGES.map((item, index) => (
           <article className="adv" key={item.title}>
             <span className="adv__num">0{index + 1}</span>
@@ -74,41 +46,77 @@ export const Advantages = () => (
             <p className="adv__text">{item.text}</p>
           </article>
         ))}
-      </div>
+      </Reveal>
     </div>
   </section>
 );
 
 const FAQ_VISIBLE = 6;
 
+const FaqItem = ({ item, index, open, isNew, onToggle }) => {
+  const id = `faq-${index}`;
+  return (
+    <div
+      className={`faq__item${open ? ' faq__item--open' : ''}${isNew ? ' faq__item--new' : ''}`}
+      style={isNew ? { animationDelay: `${(index - FAQ_VISIBLE) * 50}ms` } : undefined}
+    >
+      <h3 className="faq__q">
+        <button
+          type="button"
+          id={`${id}-q`}
+          aria-expanded={open}
+          aria-controls={`${id}-a`}
+          onClick={onToggle}
+        >
+          {item.question}
+          <span className="faq__icon" aria-hidden="true" />
+        </button>
+      </h3>
+      <div className="faq__a" id={`${id}-a`} role="region" aria-labelledby={`${id}-q`}>
+        <div className="faq__a-inner">
+          <p>{item.answer}</p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const Faq = () => {
   const [all, setAll] = useState(false);
+  const [open, setOpen] = useState(() => new Set());
   const items = all ? FAQ : FAQ.slice(0, FAQ_VISIBLE);
+
+  const toggle = (index) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+
   return (
     <section className="section section--tint" id="questions">
       <div className="container">
-        <div className="section__head">
-          <div>
-            <p className="eyebrow">Вопросы и ответы</p>
-            <h2 className="section__title">Частые вопросы</h2>
-          </div>
-        </div>
-        <div className="faq">
-          {items.map((item) => (
-            <details className="faq__item" key={item.question}>
-              <summary>
-                {item.question}
-                <span className="faq__icon" aria-hidden="true" />
-              </summary>
-              <p>{item.answer}</p>
-            </details>
+        <Reveal as="h2" className="section__title">
+          Частые вопросы
+        </Reveal>
+        <Reveal className="faq">
+          {items.map((item, index) => (
+            <FaqItem
+              key={item.question}
+              item={item}
+              index={index}
+              open={open.has(index)}
+              isNew={all && index >= FAQ_VISIBLE}
+              onToggle={() => toggle(index)}
+            />
           ))}
-          {!all && FAQ.length > FAQ_VISIBLE && (
-            <button type="button" className="btn btn--ghost faq__more" onClick={() => setAll(true)}>
-              Показать все вопросы ({FAQ.length})
-            </button>
-          )}
-        </div>
+        </Reveal>
+        {!all && FAQ.length > FAQ_VISIBLE && (
+          <button type="button" className="btn btn--ghost faq__more" onClick={() => setAll(true)}>
+            Показать все вопросы ({FAQ.length})
+          </button>
+        )}
       </div>
     </section>
   );

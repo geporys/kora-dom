@@ -1,13 +1,8 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import {
-  CONTACT_ADDRESS,
-  CONTACT_EMAIL,
-  CONTACT_HOURS,
-  CONTACT_PHONE,
-  CONTACT_PHONE_LINK,
-} from '../contacts';
-import { Clock, Mail, Paperclip, Phone, Pin } from './icons';
+import { CONTACT_ADDRESS, CONTACT_HOURS, CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
+import { Clock, Close, Paperclip, Phone, Pin } from './icons';
+import { Reveal } from './motion';
 
 // Yandex Cloud Function that emails the order (see cloud/order-function).
 const ORDER_URL =
@@ -127,7 +122,7 @@ const OrderForm = forwardRef(({ prefill }, phoneRef) => {
     if (filesSize > MAX_FILES_BYTES) {
       setError(
         `Файлы занимают ${formatSize(filesSize)}, а можно до ${formatSize(MAX_FILES_BYTES)}. ` +
-          `Уберите часть файлов или пришлите их на ${CONTACT_EMAIL}.`
+          'Уберите часть файлов, остальные передадите нам после звонка.'
       );
       return;
     }
@@ -152,8 +147,7 @@ const OrderForm = forwardRef(({ prefill }, phoneRef) => {
       .catch((err) => {
         const code = err.response && err.response.data && err.response.data.error;
         setError(
-          SERVER_ERRORS[code] ||
-            `Не получилось отправить заявку. Позвоните нам: ${CONTACT_PHONE} или напишите на ${CONTACT_EMAIL}.`
+          SERVER_ERRORS[code] || `Не получилось отправить заявку. Позвоните нам: ${CONTACT_PHONE}.`
         );
       })
       .finally(() => setSending(false));
@@ -237,7 +231,7 @@ const OrderForm = forwardRef(({ prefill }, phoneRef) => {
                 aria-label={`Удалить файл ${item.name}`}
                 onClick={() => setFiles(files.filter(({ id }) => id !== item.id))}
               >
-                ×
+                <Close size={18} />
               </button>
             </li>
           ))}
@@ -257,14 +251,14 @@ const OrderForm = forwardRef(({ prefill }, phoneRef) => {
           className="btn btn--ghost"
           onClick={() => fileInput.current && fileInput.current.click()}
         >
-          <Paperclip /> Приложить файл
+          <Paperclip /> Прикрепить файл
         </button>
         <button type="submit" className="btn btn--primary" disabled={sending}>
           {sending ? 'Отправляем…' : 'Отправить заявку'}
         </button>
       </div>
       <p className="form__note">
-        Укажите телефон или e-mail. Можно приложить план участка или эскиз — до{' '}
+        Укажите телефон или e-mail. Можно прикрепить план участка или эскиз — до{' '}
         {formatSize(MAX_FILES_BYTES)}, фото уменьшаются автоматически.
       </p>
     </form>
@@ -274,9 +268,8 @@ const OrderForm = forwardRef(({ prefill }, phoneRef) => {
 const OrderSection = forwardRef(({ prefill }, phoneRef) => (
   <section className="section" id="order">
     <div className="container">
-      <div className="order">
+      <Reveal className="order">
         <div>
-          <p className="eyebrow">Заявка</p>
           <h2 className="order__title">Обсудим ваш дом</h2>
           <p className="order__lead">
             Оставьте телефон или e-mail — перезвоним, ответим на вопросы и рассчитаем стоимость под
@@ -290,15 +283,6 @@ const OrderSection = forwardRef(({ prefill }, phoneRef) => (
               <span>
                 <small>Телефон</small>
                 <a href={CONTACT_PHONE_LINK}>{CONTACT_PHONE}</a>
-              </span>
-            </li>
-            <li>
-              <span className="icon-dot">
-                <Mail />
-              </span>
-              <span>
-                <small>E-mail</small>
-                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
               </span>
             </li>
             <li>
@@ -322,7 +306,7 @@ const OrderSection = forwardRef(({ prefill }, phoneRef) => (
           </ul>
         </div>
         <OrderForm ref={phoneRef} prefill={prefill} />
-      </div>
+      </Reveal>
     </div>
   </section>
 ));

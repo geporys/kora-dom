@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import HouseModal from './HouseModal';
+import { Reveal, afterExit, usePresence } from './motion';
 import { CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
 import { formatPrice, isStone, materialLabel, metaLine, plural, startingPrice } from './util';
 
@@ -63,7 +64,10 @@ const Catalog = ({ onOrder }) => {
   const [failed, setFailed] = useState(false);
   const [material, setMaterial] = useState('all');
   const [floors, setFloors] = useState(0);
-  const [open, setOpen] = useState(null);
+  // The selected house stays while its dialog animates out.
+  const [selected, setSelected] = useState(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [modalMounted, modalShown] = usePresence(isOpen);
 
   useEffect(() => {
     axios
@@ -90,16 +94,9 @@ const Catalog = ({ onOrder }) => {
   return (
     <section className="section section--tint" id="homes">
       <div className="container">
-        <div className="section__head">
-          <div>
-            <p className="eyebrow">Каталог</p>
-            <h2 className="section__title">Проекты домов</h2>
-          </div>
-          <p className="section__lead">
-            Откройте проект, чтобы посмотреть фото и планировки, выбрать комплектацию и сразу
-            оставить заявку.
-          </p>
-        </div>
+        <Reveal as="h2" className="section__title">
+          Проекты домов
+        </Reveal>
 
         <div className="filters">
           <Segmented label="Материал" options={MATERIALS} value={material} onChange={setMaterial} />
@@ -136,21 +133,32 @@ const Catalog = ({ onOrder }) => {
         )}
 
         {shown.length > 0 && (
-          <div className="grid">
-            {shown.map((home) => (
-              <HouseCard key={home.id} home={home} onOpen={() => setOpen(home)} />
+          <div className="grid" key={`${material}-${floors}`}>
+            {shown.map((home, index) => (
+              <Reveal className="grid__item" key={home.id} delay={(index % 3) * 80}>
+                <HouseCard
+                  home={home}
+                  onOpen={() => {
+                    setSelected(home);
+                    setIsOpen(true);
+                  }}
+                />
+              </Reveal>
             ))}
           </div>
         )}
       </div>
 
-      {open && (
+      {modalMounted && selected && (
         <HouseModal
-          home={open}
-          onClose={() => setOpen(null)}
+          key={selected.id}
+          home={selected}
+          shown={modalShown}
+          onClose={() => setIsOpen(false)}
           onOrder={(comment) => {
-            setOpen(null);
-            onOrder(comment);
+            setIsOpen(false);
+            // Scroll to the form once the dialog has closed and released the page.
+            afterExit(() => onOrder(comment), 60);
           }}
         />
       )}

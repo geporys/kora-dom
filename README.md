@@ -9,7 +9,7 @@ The KORA DOM website (https://koradom.ru): plain React 16 and CSS, no UI library
   * `data.js`: the texts (about, advantages, FAQ, kit list, «Подробнее» explanations).
   * `util.js`: prices and option keys of a house.
 * `src/index.css`: all styles. Colours, fonts and sizes are CSS variables at the top.
-* `src/fonts/`: Manrope and Playfair Display (SIL Open Font License), served from the site itself.
+* `src/fonts/`: Manrope (SIL Open Font License), the only font, served from the site itself.
 * `src/contacts.js`: phone, e-mail, address and opening hours.
 * The houses come from `home.json` in Object Storage, not from the code; see `cloud/README.md`.
 
