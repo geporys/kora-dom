@@ -42,7 +42,8 @@ uploading through the console web page does not, and the site then loads without
   or the consoles lose access. Both have `https://koradom.ru/sitemap.xml`.
 - A missing path returns 404 with the page as its body (the bucket's error document), so typos in
   links do not create duplicate pages in search.
-- The text inside `<div id="root">` in `public/index.html` is for robots and visitors without
+- The text inside `<div id="root">` in `public/index.html` (all page texts, made from
+  `src/site/data.js`) is for robots and visitors without
   JavaScript; React replaces it on start. Keep it in step with the page, and never hide it with
   CSS (off-screen, `display: none`): Yandex and Google treat hidden text as spam.
 
