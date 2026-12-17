@@ -1,12 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import axios from 'axios';
-import HouseModal from './HouseModal';
-import { Reveal, afterExit, usePresence } from './motion';
+import React, { useMemo, useState } from 'react';
+import { Reveal } from './motion';
 import { CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
 import { isStone, materialLabel, metaLine, money, plural, startingPrice } from './util';
 import { nb } from './typo';
-
-const HOMES_URL = 'https://storage.yandexcloud.net/for-projects/kora-dom/home.json';
 
 const MATERIALS = [
   { value: 'all', label: 'Все' },
@@ -49,7 +45,7 @@ const HouseCard = ({ home, onOpen }) => {
   return (
     <button type="button" className="card" onClick={onOpen}>
       <div className="card__media">
-        <img src={home.imgs[0]} alt="" loading="lazy" />
+        <img crossOrigin="anonymous" src={home.imgs[0]} alt="" loading="lazy" />
         <span className="badge badge--on-photo">{materialLabel(home)}</span>
       </div>
       <div className="card__body">
@@ -68,22 +64,9 @@ const HouseCard = ({ home, onOpen }) => {
   );
 };
 
-const Catalog = ({ onOrder }) => {
-  const [homes, setHomes] = useState(null);
-  const [failed, setFailed] = useState(false);
+const Catalog = ({ homes, failed, onOpen }) => {
   const [material, setMaterial] = useState('all');
   const [floors, setFloors] = useState(0);
-  // The selected house stays while its dialog animates out.
-  const [selected, setSelected] = useState(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const [modalMounted, modalShown] = usePresence(isOpen);
-
-  useEffect(() => {
-    axios
-      .get(HOMES_URL)
-      .then((response) => setHomes(Array.isArray(response.data) ? response.data : []))
-      .catch(() => setFailed(true));
-  }, []);
 
   const shown = useMemo(
     () =>
@@ -162,32 +145,12 @@ const Catalog = ({ onOrder }) => {
           <div className="grid" key={`${material}-${floors}`}>
             {shown.map((home, index) => (
               <Reveal className="grid__item" key={home.id} delay={(index % 3) * 80}>
-                <HouseCard
-                  home={home}
-                  onOpen={() => {
-                    setSelected(home);
-                    setIsOpen(true);
-                  }}
-                />
+                <HouseCard home={home} onOpen={() => onOpen(home)} />
               </Reveal>
             ))}
           </div>
         )}
       </div>
-
-      {modalMounted && selected && (
-        <HouseModal
-          key={selected.id}
-          home={selected}
-          shown={modalShown}
-          onClose={() => setIsOpen(false)}
-          onOrder={(comment) => {
-            setIsOpen(false);
-            // Scroll to the form once the dialog has closed and released the page.
-            afterExit(() => onOrder(comment), 60);
-          }}
-        />
-      )}
     </section>
   );
 };

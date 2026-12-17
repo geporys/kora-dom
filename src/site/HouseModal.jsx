@@ -41,7 +41,7 @@ const GROUPS = [
 
 const INITIAL = { size: '', bowl: '', drying: '' };
 
-const HouseModal = ({ home, shown, onClose, onOrder }) => {
+const HouseModal = ({ home, startIndex = 0, shown, onClose, onOrder }) => {
   const panelRef = useRef(null);
   const onKeyDown = useDialog(panelRef, onClose);
   const [choice, setChoice] = useState(INITIAL);
@@ -82,103 +82,104 @@ const HouseModal = ({ home, shown, onClose, onOrder }) => {
         tabIndex={-1}
         onKeyDown={onKeyDown}
       >
-        <button
-          type="button"
-          className="modal__close"
-          aria-label="Закрыть"
-          onClick={onClose}
-          data-autofocus
-        >
-          <Close />
-        </button>
-        <div className="modal__gallery">
-          <Gallery images={home.imgs} title={home.title} badge={materialLabel(home)} />
+        <div className="modal__head">
+          <h2 id="house-title" className="modal__title">
+            {home.title}
+          </h2>
+          <span className="badge badge--soft">{materialLabel(home)}</span>
+          <button
+            type="button"
+            className="modal__close"
+            aria-label="Закрыть"
+            onClick={onClose}
+            data-autofocus
+          >
+            <Close />
+          </button>
         </div>
-        <div className="modal__info">
-          <div className="modal__scroll">
-            <h2 id="house-title" className="modal__title">
-              {home.title}
-            </h2>
-            <p className="modal__desc">{nb(metaLine(home))}</p>
+        <div className="modal__gallery">
+          <Gallery images={home.imgs} title={home.title} startIndex={startIndex} />
+        </div>
+        <div className="modal__body">
+          <p className="modal__desc">{nb(metaLine(home))}</p>
 
-            {home.about && <p className="modal__about">{nb(home.about)}</p>}
+          {home.about && <p className="modal__about">{nb(home.about)}</p>}
 
-            {groups.map((group) => (
-              <fieldset className="options-group" key={group.name}>
-                <legend className="modal__h">{group.legend}</legend>
-                <div className="options">
-                  {group.options.map((option) => {
-                    const checked = choice[group.name] === option.value;
-                    const id = `opt-${group.name}-${option.value || 'base'}`;
-                    return (
-                      <div key={id} className={`opt${checked ? ' opt--checked' : ''}`}>
-                        <label htmlFor={id}>
-                          <input
-                            id={id}
-                            type="radio"
-                            name={group.name}
-                            value={option.value}
-                            checked={checked}
-                            onChange={() => setChoice({ ...choice, [group.name]: option.value })}
-                          />
-                          <span className="opt__radio" aria-hidden="true" />
-                          {nb(option.label)}
-                          {option.img && <img className="opt__img" src={option.img} alt="" />}
-                        </label>
-                        {option.info && (
-                          <button
-                            type="button"
-                            className="link-btn opt__more"
-                            onClick={() => openInfo(option.info)}
-                          >
-                            Подробнее
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </fieldset>
-            ))}
-
-            {!stone && (
-              <>
-                <h3 className="modal__h">Что входит в заказ</h3>
-                <ul className="kit">
-                  {timberKit(choice.size).map((item) => (
-                    <li key={item.text}>
-                      {nb(item.text)}
-                      {item.info && (
+          {groups.map((group) => (
+            <fieldset className="options-group" key={group.name}>
+              <legend className="modal__h">{group.legend}</legend>
+              <div className="options">
+                {group.options.map((option) => {
+                  const checked = choice[group.name] === option.value;
+                  const id = `opt-${group.name}-${option.value || 'base'}`;
+                  return (
+                    <div key={id} className={`opt${checked ? ' opt--checked' : ''}`}>
+                      <label htmlFor={id}>
+                        <input
+                          id={id}
+                          type="radio"
+                          name={group.name}
+                          value={option.value}
+                          checked={checked}
+                          onChange={() => setChoice({ ...choice, [group.name]: option.value })}
+                        />
+                        <span className="opt__radio" aria-hidden="true" />
+                        {nb(option.label)}
+                        {option.img && <img className="opt__img" src={option.img} alt="" />}
+                      </label>
+                      {option.info && (
                         <button
                           type="button"
-                          className="link-btn"
-                          onClick={() => openInfo(item.info)}
+                          className="link-btn opt__more"
+                          onClick={() => openInfo(option.info)}
                         >
                           Подробнее
                         </button>
                       )}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            <p className="modal__note">
-              {nb(
-                stone
-                  ? 'Комплектацию, кровлю и фундамент подбираем под ваш участок — уточните по телефону'
-                  : 'Кровлю и фундамент подбираем под ваш участок — уточните по телефону'
-              )}{' '}
-              <a href={CONTACT_PHONE_LINK}>{CONTACT_PHONE.replace(/ /g, '\u00a0')}</a>.
-            </p>
-          </div>
-          <div className="modal__bar">
-            <span className="modal__bar-price" aria-live="polite">
-              {money(price)}
-            </span>
-            <button type="button" className="btn btn--primary" onClick={order}>
-              Заказать
-            </button>
-          </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
+
+          {!stone && (
+            <>
+              <h3 className="modal__h">Что входит в заказ</h3>
+              <ul className="kit">
+                {timberKit(choice.size).map((item) => (
+                  <li key={item.text}>
+                    {nb(item.text)}
+                    {item.info && (
+                      <button
+                        type="button"
+                        className="link-btn"
+                        onClick={() => openInfo(item.info)}
+                      >
+                        Подробнее
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p className="modal__note">
+            {nb(
+              stone
+                ? 'Комплектацию, кровлю и фундамент подбираем под ваш участок — уточните по телефону'
+                : 'Кровлю и фундамент подбираем под ваш участок — уточните по телефону'
+            )}{' '}
+            <a href={CONTACT_PHONE_LINK}>{CONTACT_PHONE.replace(/ /g, '\u00a0')}</a>.
+          </p>
+        </div>
+        <div className="modal__bar">
+          <span className="modal__bar-price" aria-live="polite">
+            {money(price)}
+          </span>
+          <button type="button" className="btn btn--primary" onClick={order}>
+            Заказать
+          </button>
         </div>
       </div>
       {infoMounted && info && (

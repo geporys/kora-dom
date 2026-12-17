@@ -3,7 +3,19 @@ import heroImg from './img/hero.jpg';
 import { ArrowRight } from './icons';
 import { nb } from './typo';
 
-const PHOTOS = 'https://storage.yandexcloud.net/for-projects/kora-dom/houses';
+const STORAGE = 'https://storage.yandexcloud.net/for-projects/kora-dom';
+
+// Each picture opens the house it shows, found by the picture's address in home.json.
+// The big one is a local copy of БП-150's first photo, so it loads with the page.
+const SHOTS = [
+  {
+    photo: `${STORAGE}/home1/img11.png`,
+    src: heroImg,
+    alt: 'Дом из профилированного бруса с мансардой и террасой',
+  },
+  { photo: `${STORAGE}/houses/dom2-6.jpg`, alt: 'Двухэтажный дом из кирпича' },
+  { photo: `${STORAGE}/houses/dom8-1.jpg`, alt: 'Дом с панорамными окнами и террасой' },
+];
 
 const FACTS = [
   { value: 'Полный цикл', label: 'своё производство: от лесозаготовки до домокомплекта' },
@@ -12,7 +24,7 @@ const FACTS = [
   { value: 'По России', label: 'доставка домокомплекта из Костромы' },
 ];
 
-const Hero = ({ onOrder }) => (
+const Hero = ({ onOrder, onOpenHouse }) => (
   <section className="hero" id="top">
     <div className="container">
       <div className="hero__grid">
@@ -33,26 +45,22 @@ const Hero = ({ onOrder }) => (
           </div>
         </div>
         <div className="hero__media">
-          <img
-            className="hero__img hero__img--main"
-            src={heroImg}
-            alt="Дом из профилированного бруса с мансардой и террасой"
-            width="1201"
-            height="901"
-          />
-          <img
-            className="hero__img"
-            src={`${PHOTOS}/dom2-6.jpg`}
-            alt="Двухэтажный дом из кирпича"
-            loading="lazy"
-          />
-          <img
-            className="hero__img"
-            src={`${PHOTOS}/dom8-1.jpg`}
-            alt="Дом с панорамными окнами и террасой"
-            loading="lazy"
-          />
-          <span className="badge badge--on-photo hero__tag">Брус и кирпич</span>
+          {SHOTS.map((shot, i) => (
+            <button
+              key={shot.photo}
+              type="button"
+              className={`hero__shot${i === 0 ? ' hero__shot--main' : ''}`}
+              aria-label={`${shot.alt}: открыть проект`}
+              onClick={() => onOpenHouse(shot.photo)}
+            >
+              {i === 0 ? (
+                <img src={shot.src} alt="" width="1201" height="901" />
+              ) : (
+                <img crossOrigin="anonymous" src={shot.photo} alt="" loading="lazy" />
+              )}
+              {i === 0 && <span className="badge badge--on-photo">Брус и кирпич</span>}
+            </button>
+          ))}
         </div>
       </div>
       <div className="facts">

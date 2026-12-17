@@ -55,12 +55,18 @@ No rebuild is needed. Each house needs `id`, `imgs`, `title`, `description`, `fl
 and all eight price keys (`price`, `withBowl`, `withDrying`, `withBowlDrying`, `withLSize`,
 `withLSizeBowl`, `withLSizeDrying`, `withAll`). `size` and `rooms` are optional.
 Optional fields:
-- `about`: a longer description, shown in the house card under the specs.
+- `about`: a longer description, shown in the house card under the title.
 - `timberChoice: false`: hides the 145x145 / 145x195 timber picker. Use it for projects
   with a fixed wall material; the `withLSize*` prices are then never used.
 
 The list order in the file is the order on the site. A copy of each previous version
 is kept next to it as `home.backup-YYYY-MM-DD.json`.
+
+Photos go to `kora-dom/houses/`. The first one is the catalog card. The house card shows
+them in a 3:2 frame: landscape photos fill it and lose a little at the edges, portrait
+and square ones sit on a beige background. Plans and facade drawings on a plain white
+or black background are recognised by their edges and are never cropped. The hero
+pictures open the house whose `imgs` contain them (see `src/site/Hero.jsx`).
 
 ## Update the order function
 

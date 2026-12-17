@@ -1,13 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from './icons';
+import { usePhotoFits } from './photoFit';
 
-const Gallery = ({ images, title, badge }) => {
-  const [index, setIndex] = useState(0);
+const Gallery = ({ images, title, startIndex = 0 }) => {
+  const [index, setIndex] = useState(startIndex);
+  const [fits, measure] = usePhotoFits();
   const touchX = useRef(null);
   const thumbs = useRef(null);
   const count = images.length;
+  const src = images[index];
+  const fit = fits[src];
 
-  useEffect(() => setIndex(0), [images]);
+  useEffect(() => setIndex(startIndex), [images, startIndex]);
 
   useEffect(() => {
     const active = thumbs.current && thumbs.current.children[index];
@@ -27,6 +31,7 @@ const Gallery = ({ images, title, badge }) => {
     <div className="gallery">
       <div
         className="gallery__stage"
+        style={fit && fit.background ? { backgroundColor: fit.background } : undefined}
         tabIndex={0}
         role="group"
         aria-roledescription="галерея"
@@ -42,8 +47,16 @@ const Gallery = ({ images, title, badge }) => {
           if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
         }}
       >
-        <img key={images[index]} src={images[index]} alt={`${title} — фото ${index + 1}`} />
-        {badge && <span className="badge badge--on-photo">{badge}</span>}
+        {/* Shown once measured, so a picture never jumps from one fit to another. */}
+        <img
+          key={src}
+          crossOrigin="anonymous"
+          src={src}
+          alt={`${title} — фото ${index + 1}`}
+          className={fit ? 'is-ready' : undefined}
+          style={fit ? { objectFit: fit.fit } : undefined}
+          onLoad={(e) => measure(src, e.currentTarget)}
+        />
         {count > 1 && (
           <>
             <button
@@ -52,7 +65,7 @@ const Gallery = ({ images, title, badge }) => {
               aria-label="Предыдущее фото"
               onClick={() => go(-1)}
             >
-              <ChevronLeft />
+              <ChevronLeft size={18} />
             </button>
             <button
               type="button"
@@ -60,9 +73,9 @@ const Gallery = ({ images, title, badge }) => {
               aria-label="Следующее фото"
               onClick={() => go(1)}
             >
-              <ChevronRight />
+              <ChevronRight size={18} />
             </button>
-            <span className="badge gallery__count">
+            <span className="badge gallery__count" aria-hidden="true">
               {index + 1} / {count}
             </span>
           </>
@@ -70,17 +83,31 @@ const Gallery = ({ images, title, badge }) => {
       </div>
       {count > 1 && (
         <div className="gallery__thumbs" ref={thumbs}>
-          {images.map((src, i) => (
-            <button
-              key={src}
-              type="button"
-              aria-label={`Фото ${i + 1}`}
-              aria-current={i === index}
-              onClick={() => setIndex(i)}
-            >
-              <img src={src} alt="" loading="lazy" />
-            </button>
-          ))}
+          {images.map((image, i) => {
+            const thumbFit = fits[image];
+            return (
+              <button
+                key={image}
+                type="button"
+                aria-label={`Фото ${i + 1}`}
+                aria-current={i === index}
+                onClick={() => setIndex(i)}
+              >
+                <img
+                  crossOrigin="anonymous"
+                  src={image}
+                  alt=""
+                  loading="lazy"
+                  style={
+                    thumbFit && thumbFit.background
+                      ? { objectFit: 'contain', backgroundColor: thumbFit.background }
+                      : undefined
+                  }
+                  onLoad={(e) => measure(image, e.currentTarget)}
+                />
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
