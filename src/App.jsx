@@ -12,15 +12,19 @@ import scrollToElement from 'scroll-to-element';
 import SnackbarConst from "./components/SnackbarConst";
 
 const App = () => {
-  const [form, setFrom] = React.useState({ phone: '', email: '', comment: '' });
+  const [form, setFrom] = React.useState({ comment: '' });
   const orderRef = React.useRef(null);
   const homeRef = React.useRef(null);
   const [stateSnackbar, setStateSnackbar] = React.useState(null);
-  const makeOrder = (newForm) => {
-    setFrom({ ...form, ...newForm });
+  // Only the order description is pre-filled; phone and e-mail stay as the visitor typed them.
+  const makeOrder = (newForm = {}) => {
+    setFrom({ comment: newForm.comment || '' });
     setStateSnackbar({
-        text: "Пожалуйста, заполните поле заказа. Описание заказа было сформировано автоматически",
-        severity: "info"});
+      text: newForm.comment
+        ? 'Описание заказа заполнено автоматически. Оставьте телефон или e-mail, и мы свяжемся с вами.'
+        : 'Оставьте телефон или e-mail и опишите заказ, мы свяжемся с вами.',
+      severity: 'info',
+    });
     if (orderRef.current) {
       scrollToElement(orderRef.current);
     }

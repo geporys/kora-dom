@@ -54,7 +54,7 @@ const FirstPage = ({ makeOrder }) => {
             KORA DOM
           </Typography>
           <Typography classes={{ h6: classes.subTitle }} variant="h6" component="h2">
-            Производство и строительство деревянных домов
+            Производство и строительство домов
           </Typography>
           <div>
             <Chip
