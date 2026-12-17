@@ -2,13 +2,14 @@ import React from 'react';
 import { ReactComponent as Logo } from './logo.svg';
 import { NAV } from './Header';
 import { Reveal } from './motion';
+import { nb } from './typo';
 import { CONTACT_ADDRESS, CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
 
 export const MapSection = () => (
   <section className="section section--tint" id="contacts">
     <div className="container">
       <Reveal as="h2" className="section__title">
-        Приезжайте на производство
+        {nb('Приезжайте на производство')}
       </Reveal>
       <Reveal>
         <iframe
@@ -32,7 +33,9 @@ export const Footer = () => (
             <Logo />
           </a>
           <p className="footer__about">
-            Производство и строительство домов из бруса и кирпича. Кострома, доставка по России.
+            {nb(
+              'Производство и строительство домов из бруса и кирпича. Кострома, доставка по России.'
+            )}
           </p>
         </div>
         <div>
@@ -51,7 +54,7 @@ export const Footer = () => (
             <li>
               <a href={CONTACT_PHONE_LINK}>{CONTACT_PHONE}</a>
             </li>
-            <li>{CONTACT_ADDRESS}</li>
+            <li>{nb(CONTACT_ADDRESS)}</li>
           </ul>
         </div>
       </div>

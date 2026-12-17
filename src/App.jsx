@@ -7,6 +7,7 @@ import OrderSection from './site/OrderSection';
 import { Footer, MapSection } from './site/Footer';
 import { Close } from './site/icons';
 import { usePresence } from './site/motion';
+import { nb } from './site/typo';
 
 const App = () => {
   const [prefill, setPrefill] = useState({ comment: '' });
@@ -19,7 +20,7 @@ const App = () => {
   const makeOrder = useCallback((comment = '') => {
     setPrefill({ comment });
     if (comment) {
-      setToast('Описание заказа заполнено. Оставьте телефон или e-mail — мы свяжемся с вами.');
+      setToast(nb('Описание заказа заполнено. Оставьте телефон или e-mail — мы свяжемся с вами.'));
       setToastOpen(true);
     }
     // Wait a frame so a closing house card has released the page scroll.

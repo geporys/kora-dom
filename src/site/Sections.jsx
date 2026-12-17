@@ -1,30 +1,44 @@
 import React, { useState } from 'react';
 import { ABOUT, ADVANTAGES, FAQ, REASONS } from './data';
-import { Check } from './icons';
+import { Bolt, Check, Coin, Factory, House, Leaf, Pencil, Ruler, Shield, Tree } from './icons';
 import { Reveal } from './motion';
+import { nb } from './typo';
+
+const ABOUT_ICONS = [Factory, Pencil, House];
+const ADVANTAGE_ICONS = [Ruler, Shield, Bolt, Coin, Tree, Leaf];
+
+// One layout for both feature blocks: icon, title, text.
+const Features = ({ items, icons, dark }) => (
+  <div className={`features${dark ? ' features--dark' : ''}`}>
+    {items.map((item, index) => {
+      const Icon = icons[index] || Check;
+      return (
+        <Reveal as="article" className="feature" key={item.title} delay={(index % 3) * 80}>
+          <span className="feature__icon">
+            <Icon size={24} />
+          </span>
+          <h3 className="feature__title">{nb(item.title)}</h3>
+          <p className="feature__text">{nb(item.text)}</p>
+        </Reveal>
+      );
+    })}
+  </div>
+);
 
 export const About = () => (
   <section className="section section--pine" id="about">
     <div className="container">
       <Reveal as="h2" className="section__title">
-        Сами производим, проектируем и строим
+        {nb('Сами производим, проектируем и строим')}
       </Reveal>
-      <div className="about-grid">
-        {ABOUT.map((item, index) => (
-          <Reveal as="article" className="about-card" key={item.title} delay={index * 80}>
-            <span className="about-card__num">0{index + 1}</span>
-            <h3 className="about-card__title">{item.title}</h3>
-            <p className="about-card__text">{item.text}</p>
-          </Reveal>
-        ))}
-      </div>
+      <Features items={ABOUT} icons={ABOUT_ICONS} dark />
       <Reveal as="ul" className="reasons" aria-label="Почему выбирают нас">
         {REASONS.map((reason) => (
           <li key={reason}>
             <span className="icon-dot icon-dot--sm">
               <Check size={18} />
             </span>
-            {reason}
+            {nb(reason)}
           </li>
         ))}
       </Reveal>
@@ -36,17 +50,9 @@ export const Advantages = () => (
   <section className="section" id="advantages">
     <div className="container">
       <Reveal as="h2" className="section__title">
-        Почему дом из бруса
+        {nb('Почему дом из бруса')}
       </Reveal>
-      <Reveal className="adv-grid">
-        {ADVANTAGES.map((item, index) => (
-          <article className="adv" key={item.title}>
-            <span className="adv__num">0{index + 1}</span>
-            <h3 className="adv__title">{item.title}</h3>
-            <p className="adv__text">{item.text}</p>
-          </article>
-        ))}
-      </Reveal>
+      <Features items={ADVANTAGES} icons={ADVANTAGE_ICONS} />
     </div>
   </section>
 );
@@ -68,13 +74,13 @@ const FaqItem = ({ item, index, open, isNew, onToggle }) => {
           aria-controls={`${id}-a`}
           onClick={onToggle}
         >
-          {item.question}
+          {nb(item.question)}
           <span className="faq__icon" aria-hidden="true" />
         </button>
       </h3>
       <div className="faq__a" id={`${id}-a`} role="region" aria-labelledby={`${id}-q`}>
         <div className="faq__a-inner">
-          <p>{item.answer}</p>
+          <p>{nb(item.answer)}</p>
         </div>
       </div>
     </div>

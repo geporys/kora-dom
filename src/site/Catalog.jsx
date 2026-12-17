@@ -3,7 +3,8 @@ import axios from 'axios';
 import HouseModal from './HouseModal';
 import { Reveal, afterExit, usePresence } from './motion';
 import { CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
-import { formatPrice, isStone, materialLabel, metaLine, plural, startingPrice } from './util';
+import { isStone, materialLabel, metaLine, money, plural, startingPrice } from './util';
+import { nb } from './typo';
 
 const HOMES_URL = 'https://storage.yandexcloud.net/for-projects/kora-dom/home.json';
 
@@ -18,9 +19,18 @@ const FLOORS = [
   { value: 2, label: '2 этажа' },
 ];
 
-const Segmented = ({ label, options, value, onChange }) => (
-  <div className="segmented" role="group" aria-label={label}>
-    <span className="segmented__label">{label}</span>
+// The label sits next to the control, not inside it.
+const Filter = ({ id, label, options, value, onChange }) => (
+  <div className="filter">
+    <span className="filter__label" id={id}>
+      {label}
+    </span>
+    <Segmented labelledBy={id} options={options} value={value} onChange={onChange} />
+  </div>
+);
+
+const Segmented = ({ labelledBy, options, value, onChange }) => (
+  <div className="segmented" role="group" aria-labelledby={labelledBy}>
     {options.map((option) => (
       <button
         key={option.value}
@@ -36,24 +46,23 @@ const Segmented = ({ label, options, value, onChange }) => (
 
 const HouseCard = ({ home, onOpen }) => {
   const price = startingPrice(home);
-  const stone = isStone(home);
   return (
     <button type="button" className="card" onClick={onOpen}>
       <div className="card__media">
         <img src={home.imgs[0]} alt="" loading="lazy" />
-        <span className={`badge${stone ? ' badge--stone' : ''}`}>{materialLabel(home)}</span>
+        <span className="badge badge--on-photo">{materialLabel(home)}</span>
       </div>
       <div className="card__body">
         <div className="card__row">
           <h3 className="card__title">{home.title}</h3>
           {price && (
             <span className="card__price">
-              {price.from ? 'от ' : ''}
-              {formatPrice(price.value)} ₽
+              {price.from ? 'от\u00a0' : ''}
+              {money(price.value)}
             </span>
           )}
         </div>
-        <p className="card__meta">{metaLine(home)}</p>
+        <p className="card__meta">{nb(metaLine(home))}</p>
       </div>
     </button>
   );
@@ -96,16 +105,33 @@ const Catalog = ({ onOrder }) => {
       <div className="container">
         <Reveal as="h2" className="section__title">
           Проекты домов
+          {homes && (
+            <span className="section__count" aria-live="polite">
+              {'\u00a0'}
+              {shown.length}
+              <span className="sr-only">
+                {' '}
+                {plural(shown.length, ['проект', 'проекта', 'проектов'])}
+              </span>
+            </span>
+          )}
         </Reveal>
 
         <div className="filters">
-          <Segmented label="Материал" options={MATERIALS} value={material} onChange={setMaterial} />
-          <Segmented label="Этажность" options={FLOORS} value={floors} onChange={setFloors} />
-          {homes && (
-            <span className="filters__count" aria-live="polite">
-              {shown.length} {plural(shown.length, ['проект', 'проекта', 'проектов'])}
-            </span>
-          )}
+          <Filter
+            id="filter-material"
+            label="Материал"
+            options={MATERIALS}
+            value={material}
+            onChange={setMaterial}
+          />
+          <Filter
+            id="filter-floors"
+            label="Этажность"
+            options={FLOORS}
+            value={floors}
+            onChange={setFloors}
+          />
         </div>
 
         {failed && (

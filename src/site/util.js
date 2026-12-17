@@ -13,6 +13,8 @@ export const materialLabel = (home) => (isStone(home) ? 'Кирпич' : 'Бру
 
 const toNumber = (value) => Number(String(value || '').replace(/[^\d]/g, '')) || 0;
 export const formatPrice = (value) => toNumber(value).toLocaleString('ru-RU');
+// «7 000 000 ₽» with non-breaking spaces, so the sign never wraps to the next line.
+export const money = (value) => `${formatPrice(value).replace(/\s/g, '\u00a0')}\u00a0₽`;
 
 // Price keys that apply to a house: stone houses have one price, the rest depend on options.
 const priceKeys = (home) => {

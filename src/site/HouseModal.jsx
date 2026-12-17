@@ -6,7 +6,9 @@ import useDialog from './useDialog';
 import { usePresence } from './motion';
 import { Close } from './icons';
 import { INFO, timberKit } from './data';
-import { isStone, materialLabel, metaLine, optionPrice, plural } from './util';
+import { isStone, materialLabel, metaLine, money, optionPrice } from './util';
+import { nb } from './typo';
+import { CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
 
 const IMG = 'https://storage.yandexcloud.net/for-projects/kora-dom/lamess';
 
@@ -66,15 +68,6 @@ const HouseModal = ({ home, shown, onClose, onOrder }) => {
     onOrder(`${home.title} / ${options}${price} ₽`);
   };
 
-  const specs = [
-    home.size && { label: 'Площадь', value: `${home.size} м²` },
-    home.rooms && {
-      label: plural(home.rooms, ['Спальня', 'Спальни', 'Спален']),
-      value: home.rooms,
-    },
-    home.floors && { label: plural(home.floors, ['Этаж', 'Этажа', 'Этажей']), value: home.floors },
-  ].filter(Boolean);
-
   return ReactDOM.createPortal(
     <div
       className={`modal${shown ? ' is-shown' : ''}`}
@@ -99,28 +92,16 @@ const HouseModal = ({ home, shown, onClose, onOrder }) => {
           <Close />
         </button>
         <div className="modal__gallery">
-          <Gallery images={home.imgs} title={home.title} />
+          <Gallery images={home.imgs} title={home.title} badge={materialLabel(home)} />
         </div>
         <div className="modal__info">
           <div className="modal__scroll">
-            <span className={`badge${stone ? ' badge--stone' : ''}`}>{materialLabel(home)}</span>
             <h2 id="house-title" className="modal__title">
               {home.title}
             </h2>
-            <p className="modal__desc">{metaLine(home)}</p>
+            <p className="modal__desc">{nb(metaLine(home))}</p>
 
-            {specs.length > 0 && (
-              <dl className="specs">
-                {specs.map((spec) => (
-                  <div key={spec.label}>
-                    <dt>{spec.label}</dt>
-                    <dd>{spec.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-
-            {home.about && <p className="modal__about">{home.about}</p>}
+            {home.about && <p className="modal__about">{nb(home.about)}</p>}
 
             {groups.map((group) => (
               <fieldset className="options-group" key={group.name}>
@@ -141,7 +122,7 @@ const HouseModal = ({ home, shown, onClose, onOrder }) => {
                             onChange={() => setChoice({ ...choice, [group.name]: option.value })}
                           />
                           <span className="opt__radio" aria-hidden="true" />
-                          {option.label}
+                          {nb(option.label)}
                           {option.img && <img className="opt__img" src={option.img} alt="" />}
                         </label>
                         {option.info && (
@@ -160,47 +141,40 @@ const HouseModal = ({ home, shown, onClose, onOrder }) => {
               </fieldset>
             ))}
 
-            <h3 className="modal__h">Кровля и фундамент</h3>
-            <ul className="rows">
-              <li>
-                <span>Кровля</span>
-                <span>Уточняется по телефону</span>
-              </li>
-              <li>
-                <span>Фундамент</span>
-                <span>Уточняется по телефону</span>
-              </li>
-            </ul>
-
-            <h3 className="modal__h">Что входит в заказ</h3>
-            {stone ? (
-              <p className="modal__desc">Уточняется по телефону</p>
-            ) : (
-              <ul className="kit">
-                {timberKit(choice.size).map((item) => (
-                  <li key={item.text}>
-                    {item.text}
-                    {item.info && (
-                      <button
-                        type="button"
-                        className="link-btn"
-                        onClick={() => openInfo(item.info)}
-                      >
-                        Подробнее
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
+            {!stone && (
+              <>
+                <h3 className="modal__h">Что входит в заказ</h3>
+                <ul className="kit">
+                  {timberKit(choice.size).map((item) => (
+                    <li key={item.text}>
+                      {nb(item.text)}
+                      {item.info && (
+                        <button
+                          type="button"
+                          className="link-btn"
+                          onClick={() => openInfo(item.info)}
+                        >
+                          Подробнее
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
+            <p className="modal__note">
+              {nb(
+                stone
+                  ? 'Комплектацию, кровлю и фундамент подбираем под ваш участок — уточните по телефону'
+                  : 'Кровлю и фундамент подбираем под ваш участок — уточните по телефону'
+              )}{' '}
+              <a href={CONTACT_PHONE_LINK}>{CONTACT_PHONE.replace(/ /g, '\u00a0')}</a>.
+            </p>
           </div>
           <div className="modal__bar">
-            <div>
-              <span className="modal__bar-label">
-                {groups.length ? 'Цена с выбранными опциями' : 'Цена'}
-              </span>
-              <span className="modal__bar-price">{price} ₽</span>
-            </div>
+            <span className="modal__bar-price" aria-live="polite">
+              {money(price)}
+            </span>
             <button type="button" className="btn btn--primary" onClick={order}>
               Заказать
             </button>

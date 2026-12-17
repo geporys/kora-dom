@@ -3,6 +3,7 @@ import axios from 'axios';
 import { CONTACT_ADDRESS, CONTACT_HOURS, CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
 import { Clock, Close, Paperclip, Phone, Pin } from './icons';
 import { Reveal } from './motion';
+import { nb } from './typo';
 
 // Yandex Cloud Function that emails the order (see cloud/order-function).
 const ORDER_URL =
@@ -164,7 +165,7 @@ const OrderForm = forwardRef(({ prefill }, phoneRef) => {
       )}
       {error && (
         <div className="alert alert--error" role="alert">
-          {error}
+          {nb(error)}
         </div>
       )}
       <div className="form__row">
@@ -258,8 +259,11 @@ const OrderForm = forwardRef(({ prefill }, phoneRef) => {
         </button>
       </div>
       <p className="form__note">
-        Укажите телефон или e-mail. Можно прикрепить план участка или эскиз — до{' '}
-        {formatSize(MAX_FILES_BYTES)}, фото уменьшаются автоматически.
+        {nb(
+          `Укажите телефон или e-mail. Можно прикрепить план участка или эскиз — до ${formatSize(
+            MAX_FILES_BYTES
+          )}, фото уменьшаются автоматически.`
+        )}
       </p>
     </form>
   );
@@ -272,35 +276,38 @@ const OrderSection = forwardRef(({ prefill }, phoneRef) => (
         <div>
           <h2 className="order__title">Обсудим ваш дом</h2>
           <p className="order__lead">
-            Оставьте телефон или e-mail — перезвоним, ответим на вопросы и рассчитаем стоимость под
-            ваш участок.
+            {nb(
+              'Оставьте телефон или e-mail — перезвоним, ответим на вопросы и рассчитаем стоимость под ваш участок.'
+            )}
           </p>
           <ul className="contacts-list">
             <li>
               <span className="icon-dot">
                 <Phone />
               </span>
-              <span>
-                <small>Телефон</small>
-                <a href={CONTACT_PHONE_LINK}>{CONTACT_PHONE}</a>
+              <span className="contact">
+                <span className="contact__label">Телефон</span>
+                <a className="contact__value" href={CONTACT_PHONE_LINK}>
+                  {CONTACT_PHONE}
+                </a>
               </span>
             </li>
             <li>
               <span className="icon-dot">
                 <Pin />
               </span>
-              <span>
-                <small>Офис и производство</small>
-                {CONTACT_ADDRESS}
+              <span className="contact">
+                <span className="contact__label">Офис и производство</span>
+                <span className="contact__value">{nb(CONTACT_ADDRESS)}</span>
               </span>
             </li>
             <li>
               <span className="icon-dot">
                 <Clock />
               </span>
-              <span>
-                <small>Режим работы</small>
-                {CONTACT_HOURS}
+              <span className="contact">
+                <span className="contact__label">Режим работы</span>
+                <span className="contact__value">{nb(CONTACT_HOURS)}</span>
               </span>
             </li>
           </ul>

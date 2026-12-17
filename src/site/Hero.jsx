@@ -1,6 +1,7 @@
 import React from 'react';
 import heroImg from './img/hero.jpg';
 import { ArrowRight } from './icons';
+import { nb } from './typo';
 
 const PHOTOS = 'https://storage.yandexcloud.net/for-projects/kora-dom/houses';
 
@@ -16,10 +17,11 @@ const Hero = ({ onOrder }) => (
     <div className="container">
       <div className="hero__grid">
         <div>
-          <h1 className="hero__title">Производство и строительство домов</h1>
+          <h1 className="hero__title">{nb('Производство и строительство домов')}</h1>
           <p className="hero__lead">
-            Собственное производство полного цикла в Костроме — от лесозаготовки до отгрузки
-            домокомплекта. Строим дома из бруса и кирпича, доставляем по России.
+            {nb(
+              'Собственное производство полного цикла в Костроме — от лесозаготовки до отгрузки домокомплекта. Строим дома из бруса и кирпича, доставляем по России.'
+            )}
           </p>
           <div className="hero__actions">
             <a className="btn btn--primary" href="#homes">
@@ -50,14 +52,14 @@ const Hero = ({ onOrder }) => (
             alt="Дом с панорамными окнами и террасой"
             loading="lazy"
           />
-          <span className="hero__tag">Брус и кирпич</span>
+          <span className="badge badge--on-photo hero__tag">Брус и кирпич</span>
         </div>
       </div>
       <div className="facts">
         {FACTS.map((fact) => (
           <div className="fact" key={fact.value}>
-            <div className="fact__value">{fact.value}</div>
-            <div className="fact__label">{fact.label}</div>
+            <div className="fact__value">{nb(fact.value)}</div>
+            <div className="fact__label">{nb(fact.label)}</div>
           </div>
         ))}
       </div>

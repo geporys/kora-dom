@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from './icons';
 
-const Gallery = ({ images, title }) => {
+const Gallery = ({ images, title, badge }) => {
   const [index, setIndex] = useState(0);
   const touchX = useRef(null);
   const thumbs = useRef(null);
@@ -43,6 +43,7 @@ const Gallery = ({ images, title }) => {
         }}
       >
         <img key={images[index]} src={images[index]} alt={`${title} — фото ${index + 1}`} />
+        {badge && <span className="badge badge--on-photo">{badge}</span>}
         {count > 1 && (
           <>
             <button
@@ -61,7 +62,7 @@ const Gallery = ({ images, title }) => {
             >
               <ChevronRight />
             </button>
-            <span className="gallery__count">
+            <span className="badge gallery__count">
               {index + 1} / {count}
             </span>
           </>
