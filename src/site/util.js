@@ -7,18 +7,22 @@ export const plural = (n, [one, few, many]) => {
   return many;
 };
 
-// Brick and block houses are marked with material: 'stone' in home.json.
-export const isStone = (home) => home.material === 'stone';
-export const materialLabel = (home) => (isStone(home) ? 'Кирпич' : 'Брус');
+// Wall material from home.json: material: 'stone' (brick and blocks) or 'frame' (frame
+// houses); a house without it is timber. Only timber houses have options (corner, drying).
+const MATERIAL_LABELS = { timber: 'Брус', stone: 'Кирпич', frame: 'Каркас' };
+export const materialOf = (home) =>
+  home.material === 'stone' || home.material === 'frame' ? home.material : 'timber';
+export const isTimber = (home) => materialOf(home) === 'timber';
+export const materialLabel = (home) => MATERIAL_LABELS[materialOf(home)];
 
 const toNumber = (value) => Number(String(value || '').replace(/[^\d]/g, '')) || 0;
 export const formatPrice = (value) => toNumber(value).toLocaleString('ru-RU');
 // «7 000 000 ₽» with non-breaking spaces, so the sign never wraps to the next line.
 export const money = (value) => `${formatPrice(value).replace(/\s/g, '\u00a0')}\u00a0₽`;
 
-// Price keys that apply to a house: stone houses have one price, the rest depend on options.
+// Price keys that apply to a house: only timber houses have prices that depend on options.
 const priceKeys = (home) => {
-  if (isStone(home)) return ['price'];
+  if (!isTimber(home)) return ['price'];
   if (home.timberChoice === false) return ['price', 'withBowl', 'withDrying', 'withBowlDrying'];
   return [
     'price',
