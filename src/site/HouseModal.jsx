@@ -6,7 +6,7 @@ import useDialog from './useDialog';
 import { usePresence } from './motion';
 import { Close } from './icons';
 import { INFO, timberKit } from './data';
-import { isStone, materialLabel, metaLine, money, optionPrice } from './util';
+import { isTimber, materialLabel, metaLine, money, optionPrice } from './util';
 import { nb } from './typo';
 import { CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
 
@@ -53,18 +53,19 @@ const HouseModal = ({ home, startIndex = 0, shown, onClose, onOrder }) => {
     setInfoOpen(true);
   };
 
-  const stone = isStone(home);
-  const groups = stone
-    ? []
-    : GROUPS.filter((group) => group.name !== 'size' || home.timberChoice !== false);
+  // Brick and frame houses have no options and one price.
+  const timber = isTimber(home);
+  const groups = timber
+    ? GROUPS.filter((group) => group.name !== 'size' || home.timberChoice !== false)
+    : [];
   const price = optionPrice(home, choice);
 
   const order = () => {
-    const options = stone
-      ? ''
-      : `${home.timberChoice === false ? '' : `${choice.size ? '145x195' : '145x145'} / `}${
+    const options = timber
+      ? `${home.timberChoice === false ? '' : `${choice.size ? '145x195' : '145x145'} / `}${
           choice.bowl ? 'Чаша присутствует' : 'Чаша отсутствует'
-        } / ${choice.drying ? 'Камерная сушка' : 'Естественная влажность'} / `;
+        } / ${choice.drying ? 'Камерная сушка' : 'Естественная влажность'} / `
+      : '';
     onOrder(`${home.title} / ${options}${price} ₽`);
   };
 
@@ -143,7 +144,7 @@ const HouseModal = ({ home, startIndex = 0, shown, onClose, onOrder }) => {
             </fieldset>
           ))}
 
-          {!stone && (
+          {timber && (
             <>
               <h3 className="modal__h">Что входит в заказ</h3>
               <ul className="kit">
@@ -166,9 +167,9 @@ const HouseModal = ({ home, startIndex = 0, shown, onClose, onOrder }) => {
           )}
           <p className="modal__note">
             {nb(
-              stone
-                ? 'Комплектацию, кровлю и фундамент подбираем под ваш участок — уточните по телефону'
-                : 'Кровлю и фундамент подбираем под ваш участок — уточните по телефону'
+              timber
+                ? 'Кровлю и фундамент подбираем под ваш участок — уточните по телефону'
+                : 'Комплектацию, кровлю и фундамент подбираем под ваш участок — уточните по телефону'
             )}{' '}
             <a href={CONTACT_PHONE_LINK}>{CONTACT_PHONE.replace(/ /g, '\u00a0')}</a>.
           </p>

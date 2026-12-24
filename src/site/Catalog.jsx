@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { Reveal } from './motion';
 import { CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
-import { isStone, materialLabel, metaLine, money, plural, startingPrice } from './util';
+import { materialLabel, materialOf, metaLine, money, plural, startingPrice } from './util';
 import { nb } from './typo';
 
 const MATERIALS = [
   { value: 'all', label: 'Все' },
   { value: 'timber', label: 'Брус' },
   { value: 'stone', label: 'Кирпич' },
+  { value: 'frame', label: 'Каркас' },
 ];
 const FLOORS = [
   { value: 0, label: 'Любая' },
@@ -72,7 +73,7 @@ const Catalog = ({ homes, failed, onOpen }) => {
     () =>
       (homes || []).filter(
         (home) =>
-          (material === 'all' || (material === 'stone') === isStone(home)) &&
+          (material === 'all' || materialOf(home) === material) &&
           (!floors || home.floors === floors)
       ),
     [homes, material, floors]

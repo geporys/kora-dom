@@ -58,6 +58,13 @@ Optional fields:
 - `about`: a longer description, shown in the house card under the title.
 - `timberChoice: false`: hides the 145x145 / 145x195 timber picker. Use it for projects
   with a fixed wall material; the `withLSize*` prices are then never used.
+- `material`: `"stone"` for brick and block houses, `"frame"` for frame houses; leave it out
+  for timber. It sets the badge and the catalog filter. Brick and frame houses have no
+  options: only `price` is used, and the kit is «уточняется по телефону».
+
+To look at a new list before publishing it, put it next to a local build and build with
+`REACT_APP_HOMES_URL=/home.preview.json` (any URL the browser can fetch). Build the site for
+the bucket without it.
 
 The list order in the file is the order on the site. A copy of each previous version
 is kept next to it as `home.backup-YYYY-MM-DD.json`.

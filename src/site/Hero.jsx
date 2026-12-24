@@ -32,7 +32,7 @@ const Hero = ({ onOrder, onOpenHouse }) => (
           <h1 className="hero__title">{nb('Производство и строительство домов')}</h1>
           <p className="hero__lead">
             {nb(
-              'Собственное производство полного цикла в Костроме — от лесозаготовки до отгрузки домокомплекта. Строим дома из бруса и кирпича, доставляем по России.'
+              'Собственное производство полного цикла в Костроме — от лесозаготовки до отгрузки домокомплекта. Строим дома из бруса и кирпича, а также каркасные. Доставляем по России.'
             )}
           </p>
           <div className="hero__actions">
@@ -58,7 +58,7 @@ const Hero = ({ onOrder, onOpenHouse }) => (
               ) : (
                 <img crossOrigin="anonymous" src={shot.photo} alt="" loading="lazy" />
               )}
-              {i === 0 && <span className="badge badge--on-photo">Брус и кирпич</span>}
+              {i === 0 && <span className="badge badge--on-photo">Брус, кирпич, каркас</span>}
             </button>
           ))}
         </div>
