@@ -23,6 +23,7 @@ type_of() {
     *.svg) echo 'image/svg+xml' ;;
     *.png) echo 'image/png' ;;
     *.jpg | *.jpeg) echo 'image/jpeg' ;;
+    *.webp) echo 'image/webp' ;;
     *.ico) echo 'image/x-icon' ;;
     *.woff2) echo 'font/woff2' ;;
     *.woff) echo 'font/woff' ;;

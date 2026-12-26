@@ -61,6 +61,9 @@ Optional fields:
 - `material`: `"stone"` for brick and block houses, `"frame"` for frame houses; leave it out
   for timber. It sets the badge and the catalog filter. Brick and frame houses have no
   options: only `price` is used, and the kit is «уточняется по телефону».
+  A house that can be built of several materials has a list, `["timber", "frame"]`: the badge
+  is «Брус, каркас», both filters show it, and the house card asks for the material.
+- `priceFrom: true`: the price is a starting one, shown as «от 5 000 000 ₽».
 
 To look at a new list before publishing it, put it next to a local build and build with
 `REACT_APP_HOMES_URL=/home.preview.json` (any URL the browser can fetch). Build the site for
@@ -76,6 +79,15 @@ or black background are recognised by their edges and are shown whole, on their 
 background colour. A 3D plan on a shaded background is zoomed in to fill the frame
 instead (it loses at most a tenth on each side), so no lines show around it. The hero
 pictures open the house whose `imgs` contain them (see `src/site/Hero.jsx`).
+
+## Lumber
+
+The «Пиломатериалы» section is part of the site code, not of `home.json`: the products are the
+`LUMBER` list in `src/site/data.js`, so a change needs a rebuild and a deploy. Repeat it in the
+static text of `public/index.html`. The pictures are in `src/site/img/lumber/`: boards cut out on
+a transparent background, running off the right edge, as WebP in three sizes: `<id>.webp`
+(1000x750, the open card), `<id>-s.webp` (480x360, the grid) and `<id>-m.webp` (480x480, the
+narrow cards of tablets and phones).
 
 ## Update the order function
 

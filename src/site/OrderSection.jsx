@@ -203,7 +203,7 @@ const OrderForm = forwardRef(({ prefill }, phoneRef) => {
         <textarea
           name="comment"
           rows={4}
-          placeholder="Какой дом вам интересен, где участок, когда хотите начать"
+          placeholder="Какой дом или пиломатериал вам нужен, где участок, когда хотите начать"
           value={state.comment}
           onChange={handleChange('comment')}
         />
@@ -274,10 +274,10 @@ const OrderSection = forwardRef(({ prefill }, phoneRef) => (
     <div className="container">
       <Reveal className="order">
         <div>
-          <h2 className="order__title">Обсудим ваш дом</h2>
+          <h2 className="order__title">Обсудим ваш заказ</h2>
           <p className="order__lead">
             {nb(
-              'Оставьте телефон или e-mail — перезвоним, ответим на вопросы и рассчитаем стоимость под ваш участок.'
+              'Оставьте телефон или e-mail — перезвоним, ответим на вопросы и рассчитаем стоимость.'
             )}
           </p>
           <ul className="contacts-list">

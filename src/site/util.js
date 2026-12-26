@@ -7,22 +7,31 @@ export const plural = (n, [one, few, many]) => {
   return many;
 };
 
-// Wall material from home.json: material: 'stone' (brick and blocks) or 'frame' (frame
-// houses); a house without it is timber. Only timber houses have options (corner, drying).
-const MATERIAL_LABELS = { timber: 'Брус', stone: 'Кирпич', frame: 'Каркас' };
-export const materialOf = (home) =>
-  home.material === 'stone' || home.material === 'frame' ? home.material : 'timber';
-export const isTimber = (home) => materialOf(home) === 'timber';
-export const materialLabel = (home) => MATERIAL_LABELS[materialOf(home)];
+// Wall materials from home.json: material is 'timber', 'frame' (frame houses) or 'stone' (brick
+// and blocks), or a list when the house can be built of any of them. Without it a house is timber.
+export const MATERIAL_LABELS = { timber: 'Брус', frame: 'Каркас', stone: 'Кирпич' };
+export const materialsOf = (home) => {
+  const known = [].concat(home.material || []).filter((material) => MATERIAL_LABELS[material]);
+  return known.length ? known : ['timber'];
+};
+// «Брус, каркас»
+export const materialLabel = (home) =>
+  materialsOf(home)
+    .map((material, i) => (i ? MATERIAL_LABELS[material].toLowerCase() : MATERIAL_LABELS[material]))
+    .join(', ');
 
 const toNumber = (value) => Number(String(value || '').replace(/[^\d]/g, '')) || 0;
 export const formatPrice = (value) => toNumber(value).toLocaleString('ru-RU');
 // «7 000 000 ₽» with non-breaking spaces, so the sign never wraps to the next line.
 export const money = (value) => `${formatPrice(value).replace(/\s/g, '\u00a0')}\u00a0₽`;
+export const priceText = ({ value, from }) => `${from ? 'от\u00a0' : ''}${money(value)}`;
+
+// '20x135x6000' → «20 × 135 × 6000 мм», in one piece.
+export const boardSize = (size) => `${size.split('x').join('\u00a0×\u00a0')}\u00a0мм`;
 
 // Price keys that apply to a house: only timber houses have prices that depend on options.
 const priceKeys = (home) => {
-  if (!isTimber(home)) return ['price'];
+  if (materialsOf(home).indexOf('timber') === -1) return ['price'];
   if (home.timberChoice === false) return ['price', 'withBowl', 'withDrying', 'withBowlDrying'];
   return [
     'price',
@@ -36,17 +45,20 @@ const priceKeys = (home) => {
   ];
 };
 
-// The lowest price and whether options change it (then it is shown as «от …»).
+// The lowest price. It is shown as «от …» when options change it or the house has priceFrom.
 export const startingPrice = (home) => {
   const values = priceKeys(home)
     .map((key) => toNumber(home[key]))
     .filter(Boolean);
   if (!values.length) return null;
-  return { value: Math.min(...values), from: values.some((v) => v !== values[0]) };
+  return {
+    value: Math.min(...values),
+    from: Boolean(home.priceFrom) || values.some((v) => v !== values[0]),
+  };
 };
 
 // choice = { size: '' | 'LSize', bowl: '' | 'Bowl', drying: '' | 'Drying' }
-export const optionPrice = (home, { size, bowl, drying }) => {
+export const optionPrice = (home, { size = '', bowl = '', drying = '' }) => {
   const key =
     size && bowl && drying
       ? 'withAll'

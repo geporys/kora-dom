@@ -260,8 +260,9 @@ textarea {
 }
 .nav {
   display: flex;
-  gap: 28px;
+  gap: clamp(14px, 1.6vw, 20px);
   margin-right: auto;
+  white-space: nowrap;
 }
 .nav a {
   color: var(--ink-2);
@@ -638,7 +639,32 @@ textarea {
   }
 }
 
-/* ---------- House dialog ---------- */
+/* ---------- Lumber ---------- */
+
+/* Two rows of five: cladding first, then floor, terrace, battens and timber. */
+.lumber {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+}
+.lumber .card__media img {
+  object-position: right center;
+}
+.lumber .card__body {
+  padding: 16px;
+}
+.lumber .card__title {
+  font-size: 16px;
+}
+.card__sizes {
+  margin: auto 0 0;
+  padding: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+}
+
+/* ---------- House and lumber dialog ---------- */
 
 .modal,
 .info {
@@ -734,6 +760,19 @@ textarea {
 .modal__gallery {
   grid-area: gallery;
   min-width: 0;
+}
+.modal__picture {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  background: var(--bg-2);
+}
+.modal__picture img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+.modal__bar .btn:only-child {
+  flex: 1;
 }
 /* Takes the height the gallery leaves and scrolls inside it. */
 .modal__body {
@@ -861,17 +900,17 @@ textarea {
 .kit .link-btn {
   margin-left: 8px;
 }
-.modal__note {
+.note {
   margin-top: 24px;
   color: var(--muted);
 }
-.modal__note a {
+.note a {
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
-.modal__note a:hover {
+.note a:hover {
   text-decoration: underline;
 }
 .modal__bar {
@@ -1476,15 +1515,32 @@ a.contact__value:hover {
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 1100px) {
-  .nav {
-    gap: 20px;
-  }
+@media (max-width: 1220px) {
   .header__phone {
     display: none;
   }
+}
+
+@media (max-width: 1100px) {
+  .header__inner {
+    gap: 20px;
+  }
   .reasons {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* The picture moves to the side, and the board runs off the card's right edge. */
+  .lumber {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lumber .card {
+    flex-direction: row-reverse;
+  }
+  .lumber .card__media {
+    flex: 0 0 44%;
+    width: auto;
+    max-width: 170px;
+    min-height: 136px;
+    padding-top: 0;
   }
 }
 
@@ -1680,6 +1736,10 @@ a.contact__value:hover {
   }
   .grid {
     grid-template-columns: 1fr;
+  }
+  .lumber {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
   .features {
     grid-template-columns: 1fr;

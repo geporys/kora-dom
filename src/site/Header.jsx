@@ -6,6 +6,7 @@ import { usePresence } from './motion';
 
 export const NAV = [
   { href: '#homes', label: 'Проекты' },
+  { href: '#lumber', label: 'Пиломатериалы' },
   { href: '#about', label: 'О компании' },
   { href: '#advantages', label: 'Преимущества' },
   { href: '#questions', label: 'Вопросы' },
