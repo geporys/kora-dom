@@ -3,6 +3,7 @@ import Header from './site/Header';
 import Hero from './site/Hero';
 import Catalog from './site/Catalog';
 import HouseModal from './site/HouseModal';
+import Lumber, { LumberDialog } from './site/Lumber';
 import useHomes from './site/useHomes';
 import { About, Advantages, Faq } from './site/Sections';
 import OrderSection from './site/OrderSection';
@@ -11,6 +12,19 @@ import { Close } from './site/icons';
 import { afterExit, usePresence } from './site/motion';
 import { nb } from './site/typo';
 
+// What a dialog shows. It stays while the dialog animates out.
+const useDialogItem = () => {
+  const [item, setItem] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [mounted, shown] = usePresence(open);
+  const show = useCallback((next) => {
+    setItem(next);
+    setOpen(true);
+  }, []);
+  const hide = useCallback(() => setOpen(false), []);
+  return { item, mounted: mounted && item !== null, shown, show, hide };
+};
+
 const App = () => {
   const [prefill, setPrefill] = useState({ comment: '' });
   const [toast, setToast] = useState('');
@@ -18,15 +32,11 @@ const App = () => {
   const [toastMounted, toastShown] = usePresence(toastOpen);
   const phoneRef = useRef(null);
   const { homes, failed } = useHomes();
-  // The open house stays while its dialog animates out.
-  const [house, setHouse] = useState(null);
-  const [houseOpen, setHouseOpen] = useState(false);
-  const [houseMounted, houseShown] = usePresence(houseOpen);
+  const house = useDialogItem();
+  const lumber = useDialogItem();
 
-  const openHouse = useCallback((home, index = 0) => {
-    setHouse({ home, index });
-    setHouseOpen(true);
-  }, []);
+  const showHouse = house.show;
+  const openHouse = useCallback((home, index = 0) => showHouse({ home, index }), [showHouse]);
 
   // The hero pictures open the house they show, at that picture.
   const openHouseByPhoto = useCallback(
@@ -49,7 +59,7 @@ const App = () => {
       setToast(nb('Описание заказа заполнено. Оставьте телефон или e-mail — мы свяжемся с вами.'));
       setToastOpen(true);
     }
-    // Wait a frame so a closing house card has released the page scroll.
+    // Wait a frame so a closing dialog has released the page scroll.
     window.requestAnimationFrame(() => {
       const section = document.getElementById('order');
       if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -68,12 +78,19 @@ const App = () => {
     return () => window.clearTimeout(timer);
   }, [toastOpen, prefill]);
 
+  // Scroll to the form once the dialog has closed and released the page.
+  const orderFrom = (dialog) => (comment) => {
+    dialog.hide();
+    afterExit(() => makeOrder(comment), 60);
+  };
+
   return (
     <>
       <Header onOrder={makeOrder} />
       <main>
         <Hero onOrder={makeOrder} onOpenHouse={openHouseByPhoto} />
         <Catalog homes={homes} failed={failed} onOpen={openHouse} />
+        <Lumber onOpen={lumber.show} />
         <About />
         <Advantages />
         <Faq />
@@ -81,18 +98,23 @@ const App = () => {
         <MapSection />
       </main>
       <Footer />
-      {houseMounted && house && (
+      {house.mounted && (
         <HouseModal
-          key={house.home.id}
-          home={house.home}
-          startIndex={house.index}
-          shown={houseShown}
-          onClose={() => setHouseOpen(false)}
-          onOrder={(comment) => {
-            setHouseOpen(false);
-            // Scroll to the form once the dialog has closed and released the page.
-            afterExit(() => makeOrder(comment), 60);
-          }}
+          key={house.item.home.id}
+          home={house.item.home}
+          startIndex={house.item.index}
+          shown={house.shown}
+          onClose={house.hide}
+          onOrder={orderFrom(house)}
+        />
+      )}
+      {lumber.mounted && (
+        <LumberDialog
+          key={lumber.item.id}
+          item={lumber.item}
+          shown={lumber.shown}
+          onClose={lumber.hide}
+          onOrder={orderFrom(lumber)}
         />
       )}
       {toastMounted && (

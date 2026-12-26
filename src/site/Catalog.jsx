@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Reveal } from './motion';
 import { CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
-import { materialLabel, materialOf, metaLine, money, plural, startingPrice } from './util';
+import { materialLabel, materialsOf, metaLine, plural, priceText, startingPrice } from './util';
 import { nb } from './typo';
 
 const MATERIALS = [
@@ -52,12 +52,7 @@ const HouseCard = ({ home, onOpen }) => {
       <div className="card__body">
         <div className="card__row">
           <h3 className="card__title">{home.title}</h3>
-          {price && (
-            <span className="card__price">
-              {price.from ? 'от\u00a0' : ''}
-              {money(price.value)}
-            </span>
-          )}
+          {price && <span className="card__price">{priceText(price)}</span>}
         </div>
         <p className="card__meta">{nb(metaLine(home))}</p>
       </div>
@@ -73,7 +68,7 @@ const Catalog = ({ homes, failed, onOpen }) => {
     () =>
       (homes || []).filter(
         (home) =>
-          (material === 'all' || materialOf(home) === material) &&
+          (material === 'all' || materialsOf(home).indexOf(material) !== -1) &&
           (!floors || home.floors === floors)
       ),
     [homes, material, floors]
