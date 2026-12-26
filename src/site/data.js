@@ -224,8 +224,6 @@ export const LUMBER = [
   },
 ];
 
-export const LUMBER_NOTE = 'Своё производство, продаём оптом и в розницу.';
-
 // Explanations behind the «Подробнее» links in a house card.
 export const INFO = {
   insulation: {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import ProductDialog, { OptionGroup } from './ProductDialog';
 import { Reveal } from './motion';
-import { LUMBER, LUMBER_NOTE } from './data';
+import { LUMBER } from './data';
 import { boardSize } from './util';
 import { nb } from './typo';
 import { CONTACT_PHONE, CONTACT_PHONE_LINK } from '../contacts';
@@ -91,9 +91,6 @@ const Lumber = ({ onOpen }) => (
           </Reveal>
         ))}
       </div>
-      <p className="note">
-        {nb(`${LUMBER_NOTE} Цену уточните по телефону`)} <PhoneLink />.
-      </p>
     </div>
   </section>
 );
