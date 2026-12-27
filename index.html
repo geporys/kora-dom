@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      document.documentElement.classList.add('js');
+      // Visits are counted on the real site only, not on local copies.
+      if (/(^|\.)koradom\.ru$/.test(location.hostname)) {
+        (function (m, e, t, r, i, k, a) {
+          m[i] =
+            m[i] ||
+            function () {
+              (m[i].a = m[i].a || []).push(arguments);
+            };
+          m[i].l = 1 * new Date();
+          k = e.createElement(t);
+          a = e.getElementsByTagName(t)[0];
+          k.async = 1;
+          k.src = r;
+          a.parentNode.insertBefore(k, a);
+        })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+        ym(57654547, 'init', {
+          clickmap: true,
+          trackLinks: true,
+          accurateTrackBounce: true,
+          webvisor: true,
+        });
+
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          dataLayer.push(arguments);
+        };
+        gtag('js', new Date());
+        gtag('config', 'G-SS9CPMR3NM');
+        var tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-SS9CPMR3NM';
+        document.head.appendChild(tag);
+      }
+    </script>
+
+    <!-- Yandex Webmaster ownership of koradom.ru (also public/yandex_b7a3f80ca1a73cbe.html).
+         Google Search Console is verified by a TXT record in Cloud DNS, so it needs no tag here. -->
+    <meta name="yandex-verification" content="b7a3f80ca1a73cbe" />
+    <title>KORA DOM — дома из бруса и кирпича, каркасные дома в Костроме</title>
+    <meta
+      name="description"
+      content="Проектируем и строим дома из бруса и кирпича, а также каркасные. Своё производство в Костроме: домокомплекты и пиломатериалы — имитация бруса, вагонка, планкен, доска пола и террасная. Доставляем по России."
+    />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="canonical" href="https://koradom.ru/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:url" content="https://koradom.ru/" />
+    <meta property="og:title" content="KORA DOM — дома из бруса и кирпича, каркасные дома в Костроме" />
+    <meta property="og:description" content="Проектируем и строим дома из бруса и кирпича, а также каркасные. Своё производство в Костроме: домокомплекты и пиломатериалы — имитация бруса, вагонка, планкен, доска пола и террасная. Доставляем по России." />
+    <meta property="og:image" content="https://storage.yandexcloud.net/for-projects/kora-dom/home1/img11.png" />
+    <meta property="og:site_name" content="KORA DOM" />
+    <!-- Company details for search engines (schema.org). Keep in step with src/content/contacts.ts and the contacts on the page. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HomeAndConstructionBusiness",
+        "name": "KORA DOM",
+        "alternateName": ["Кора Дом", "Kora-dom"],
+        "url": "https://koradom.ru/",
+        "logo": "https://koradom.ru/logo192.png",
+        "image": "https://storage.yandexcloud.net/for-projects/kora-dom/home1/img11.png",
+        "description": "Производство и строительство домов из бруса и кирпича, а также каркасных. Пиломатериалы собственного производства. В Костроме с доставкой по России.",
+        "telephone": "+7-906-666-37-00",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "ул. Галичская, 140Б",
+          "addressLocality": "Кострома",
+          "addressRegion": "Костромская область",
+          "addressCountry": "RU"
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            "opens": "08:00",
+            "closes": "18:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": "Saturday",
+            "opens": "08:00",
+            "closes": "15:00"
+          }
+        ],
+        "areaServed": "RU",
+        "sameAs": ["https://yandex.ru/maps/org/kora_dom/63026981809/"]
+      }
+    </script>
+    <!-- Site name for Google results ("KORA DOM" instead of "koradom.ru"). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "KORA DOM",
+        "alternateName": ["Кора Дом", "Kora-dom"],
+        "url": "https://koradom.ru/"
+      }
+    </script>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <link rel="preload" href="/src/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
