@@ -175,31 +175,136 @@ const minus = (spans: P2[], hole: P2 | null): P2[] =>
       })
     : spans;
 
-// The parts of the wall that are there at height y.
-const spansAt = (wall: Wall, y: number, reach: P2, holes: P2[][]): P2[] => {
+// The line of the roof over a wall, and the places where it turns, levels off or jumps.
+type Line = {
+  us: number[];
+  tops: number[];
+  marks: { u: number; y: number; level: boolean }[];
+};
+const lineOf = (wall: Wall, reach: P2): Line => {
   const [from, to] = [wall.from - reach[0], wall.to + reach[1]];
-  const count = Math.ceil((to - from) / 0.04);
+  const count = Math.max(2, Math.ceil((to - from) / 0.02));
+  const us = Array.from({ length: count + 1 }, (_, i) => lerp(from, to, i / count));
+  const tops = us.map(wall.top);
+  // Which way the line goes after every point: up, down, level or with a jump.
+  const ways = tops.slice(1).map((top, i) => {
+    const rise = top - tops[i];
+    if (Math.abs(rise) > 0.05) return 2;
+    return Math.abs(rise) < 0.0005 ? 0 : Math.sign(rise);
+  });
+  // A level bit of a few centimetres is a ridge that lies between two points.
+  for (let i = 1; i < count; i += 1) {
+    let end = i;
+    while (ways[end] === 0) end += 1;
+    if (end > i && end - i < 4 && end < count && ways[i - 1] + ways[end] === 0) {
+      ways
+        .fill(ways[i - 1], i, Math.ceil((i + end) / 2))
+        .fill(ways[end], Math.ceil((i + end) / 2), end);
+    }
+    i = Math.max(i, end);
+  }
+  const marks: Line['marks'] = [];
+  for (let i = 1; i < count; i += 1) {
+    if (ways[i] === 2) {
+      const u = (us[i] + us[i + 1]) / 2;
+      marks.push({ u, y: tops[i], level: true }, { u, y: tops[i + 1], level: true });
+    } else if (ways[i - 1] !== 2 && ways[i - 1] !== ways[i]) {
+      marks.push({ u: us[i], y: tops[i], level: !ways[i - 1] || !ways[i] });
+    }
+  }
+  marks.push({ u: from, y: tops[0], level: false }, { u: to, y: tops[count], level: false });
+  return { us, tops, marks };
+};
+
+// The parts of the wall that are there at height y.
+const spansAt = ({ us, tops }: Line, y: number, holes: P2[][]): P2[] => {
   const spans: P2[] = [];
-  let start: number | null = null;
-  let before = wall.top(from) - y;
-  if (before >= 0) start = from;
-  for (let i = 1; i <= count; i += 1) {
-    const u = lerp(from, to, i / count);
-    const now = wall.top(u) - y;
+  let start: number | null = tops[0] >= y ? us[0] : null;
+  for (let i = 1; i < us.length; i += 1) {
+    const [before, now] = [tops[i - 1] - y, tops[i] - y];
     if (now >= 0 !== before >= 0) {
-      const step = (to - from) / count;
-      const jump = Math.abs(now - before) > 0.4;
-      const cut = jump ? u - step / 2 : u - step + (step * before) / (before - now);
+      const jump = Math.abs(now - before) > 0.05;
+      const cut = lerp(us[i - 1], us[i], jump ? 0.5 : before / (before - now));
       if (now >= 0) start = cut;
       else if (start !== null) {
         spans.push([start, cut]);
         start = null;
       }
     }
-    before = now;
   }
-  if (start !== null) spans.push([start, to]);
+  if (start !== null) spans.push([start, us[us.length - 1]]);
   return holes.reduce((rest, outline) => minus(rest, crossing(outline, y, 0)), spans);
+};
+
+// A piece of a course: its lower and upper edges along the wall, and its heights.
+type Piece = { bottom: P2; top: P2; y: P2 };
+
+// Cuts a course along the outline of the wall and of its openings. Pieces have level edges, so
+// where something begins or ends inside the course, the course is cut there too, but only nearby.
+const piecesOf = (line: Line, [y0, y1]: P2, holes: P2[][]): Piece[] => {
+  const within = (y: number) => y > y0 + 0.006 && y < y1 - 0.006;
+  const [first, last] = [line.us[0], line.us[line.us.length - 1]];
+  const stops = [first, last];
+  const heights: { from: number; to: number; y: number }[] = [];
+  holes.forEach((outline) => {
+    const inner = outline.filter(([, y]) => within(y));
+    if (!inner.length) return;
+    const low = Math.max(y0, Math.min(...outline.map(([, y]) => y))) + 0.002;
+    const us = [...inner.map(([u]) => u), ...(crossing(outline, low, 0) || [])];
+    const [from, to] = [Math.min(...us), Math.max(...us)];
+    stops.push(from, to);
+    inner.forEach(([, y]) => heights.push({ from, to, y }));
+  });
+  line.marks.forEach(({ u, y, level }) => {
+    if (!within(y)) return;
+    if (level) stops.push(u);
+    if (u === first || u === last) {
+      // At a corner the roof rises: the rest of the course stays whole.
+      const step = u === first ? 1 : -1;
+      let i = u === first ? 0 : line.us.length - 1;
+      while (line.tops[i] !== undefined && line.tops[i] < y1) i += step;
+      if (line.tops[i] !== undefined) stops.push(line.us[i]);
+    }
+    heights.push({ from: u - 0.015, to: u + 0.015, y });
+  });
+  stops.sort((a, b) => a - b);
+  const cuts = stops.filter((u, i) => i === 0 || u - stops[i - 1] > 0.01);
+  const pieces: Piece[] = [];
+  const spans = new Map<number, P2[]>();
+  const at = (y: number) => {
+    let known = spans.get(y);
+    if (!known) spans.set(y, (known = spansAt(line, y, holes)));
+    return known;
+  };
+  cuts.slice(1).forEach((to, k) => {
+    const from = cuts[k];
+    const levels = [
+      y0,
+      ...heights
+        .filter((item) => item.from < to - 0.005 && item.to > from + 0.005)
+        .map(({ y }) => y)
+        .sort((a, b) => a - b)
+        .filter((y, i, list) => i === 0 || y - list[i - 1] > 0.006),
+      y1,
+    ];
+    // An edge of no length stays: that is where a piece comes to a point.
+    const clip = (list: P2[]) =>
+      list
+        .map(([a, b]): P2 => [Math.max(a, from), Math.min(b, to)])
+        .filter(([a, b]) => b - a > -0.001);
+    levels.slice(1).forEach((high, i) => {
+      const low = levels[i];
+      const [under, over] = [clip(at(low + 0.002)), clip(at(high - 0.002))];
+      const same =
+        under.length === over.length &&
+        under.every((span, n) => span[0] < over[n][1] + 0.004 && span[1] > over[n][0] - 0.004);
+      const rows = same
+        ? under.map((span, n): [P2, P2] => [span, over[n]])
+        : clip(at((low + high) / 2)).map((span): [P2, P2] => [span, span]);
+      rows.forEach(([bottom, top]) => pieces.push({ bottom, top, y: [low, high] }));
+    });
+  });
+  return pieces;
 };
 
 // Splits a run longer than a beam, with the joint moving from course to course.
@@ -224,17 +329,6 @@ const fitted = (wall: Wall, step: number): Opening[] =>
     return { ...opening, y: [fit(opening.y[0]), fit(opening.y[1])] };
   });
 
-// Bottom and top of a course, and its height.
-type Row = [P2, P2, number];
-// The last course goes up to the roof: it is lower than the others, or ends in a point.
-const lastRow = (wall: Wall, [from, to]: P2, y0: number, step: number): Row => {
-  const count = Math.max(1, Math.ceil((to - from) / 0.02));
-  const line = Array.from({ length: count + 1 }, (_, i) => lerp(from, to, i / count));
-  const peak = Math.max(...line.map(wall.top));
-  const level = line.filter((u) => wall.top(u) > peak - 0.006);
-  return [[from, to], [level[0], level[level.length - 1]], Math.min(step, peak - y0)];
-};
-
 const courses = (wall: Wall, step: number, w: number, make: Partial<Part>, max: number): Part[] => {
   const parts: Part[] = [];
   const beams = wall.kind.kind === 'beam';
@@ -244,20 +338,11 @@ const courses = (wall: Wall, step: number, w: number, make: Partial<Part>, max: 
   const reach = wall.convex.map((convex) => (convex ? outer : THICK * 0.9)) as P2;
   const holes = wall.openings.map(outlineOf);
   const alongX = isAlongX(wall.on);
-  for (let i = 0; wall.y0 + i * step < wall.peak - 0.03; i += 1) {
+  const line = lineOf(wall, reach);
+  for (let i = 0; wall.y0 + i * step < wall.peak - 0.01; i += 1) {
     const y0 = wall.y0 + i * step;
-    const low = spansAt(wall, y0 + 0.004, reach, holes);
-    const high = spansAt(wall, y0 + step - 0.004, reach, holes);
-    const same =
-      low.length === high.length &&
-      low.every((span, k) => span[0] < high[k][1] && span[1] > high[k][0]);
-    const rows = same
-      ? low.map((span, k): Row => [span, high[k], step])
-      : high.length
-        ? spansAt(wall, y0 + step / 2, reach, holes).map((span): Row => [span, span, step])
-        : low.map((span) => lastRow(wall, span, y0, step));
-    rows.forEach(([bottom, top, high]) => {
-      if (bottom[1] - bottom[0] < 0.03 || high < 0.01) return;
+    piecesOf(line, [y0, y0 + step], holes).forEach(({ bottom, top, y: [low, high] }) => {
+      if (Math.max(bottom[1] - bottom[0], top[1] - top[0]) < 0.008) return;
       const list = pieces(bottom, i + w, max);
       list.forEach(([a, b], k) => {
         const cut: P2 = [
@@ -265,10 +350,10 @@ const courses = (wall: Wall, step: number, w: number, make: Partial<Part>, max: 
           k === list.length - 1 ? bottom[1] - top[1] : 0,
         ];
         const u = (a + b) / 2;
-        const c = onWall(wall, u, y0 + high / 2, -THICK / 2);
+        const c = onWall(wall, u, (low + high) / 2, -THICK / 2);
         parts.push({
           c,
-          s: alongX ? [b - a, high, THICK] : [THICK, high, b - a],
+          s: alongX ? [b - a, high - low, THICK] : [THICK, high - low, b - a],
           axis: alongX ? 0 : 2,
           cut,
           color: wall.kind.color,
@@ -294,15 +379,31 @@ const uprights = (wall: Wall, w: number): Part[] => {
   for (let i = 0; i < count; i += 1) {
     const u = wall.from + (i + 0.5) * step;
     const top = wall.top(u) + 0.05;
-    const spans = holes.reduce(
-      (rest, outline) => minus(rest, crossing(outline, u, 1)),
-      [[wall.y0, top] as P2]
-    );
-    spans.forEach(([a, b]) => {
+    // Whole lengths of the board, and narrow ones beside windows.
+    const [left, right] = [u - step / 2, u + step / 2];
+    let spans: P2[] = [[wall.y0, top]];
+    const beside: { u: P2; y: P2 }[] = [];
+    holes.forEach((outline) => {
+      const us = outline.map((p) => p[0]);
+      const [from, to] = [Math.min(...us), Math.max(...us)];
+      const [near, far] = [Math.max(left, from), Math.min(right, to)];
+      if (far - near < 0.005) return;
+      // Ends are level: above a slanted window a board stops where its higher corner has to.
+      const ends = [near + 0.001, far - 0.001].flatMap((v) => crossing(outline, v, 1) || []);
+      if (!ends.length) return;
+      const hole: P2 = [Math.min(...ends), Math.max(...ends)];
+      spans = minus(spans, hole);
+      if (from - left > 0.01) beside.push({ u: [left, from], y: hole });
+      if (right - to > 0.01) beside.push({ u: [to, right], y: hole });
+    });
+    [
+      ...spans.map((y) => ({ u: [left, right] as P2, y })),
+      ...beside.map(({ u: range, y }) => ({ u: range, y: [y[0], Math.min(y[1], top)] as P2 })),
+    ].forEach(({ u: [from, to], y: [a, b] }) => {
       if (b - a < 0.03) return;
       parts.push({
-        c: onWall(wall, u, (a + b) / 2, -THICK / 2),
-        s: alongX ? [step, b - a, THICK] : [THICK, b - a, step],
+        c: onWall(wall, (from + to) / 2, (a + b) / 2, -THICK / 2),
+        s: alongX ? [to - from, b - a, THICK] : [THICK, b - a, to - from],
         axis: 1,
         color: wall.kind.color,
         pattern: Pattern.Wood,
@@ -475,11 +576,64 @@ export const openingParts = (walls: Wall[], style: Style): { parts: Part[]; pane
           ];
         });
 
+      // Boards along the sides and the slanted top of an opening. `near` and `far` are the
+      // distances of their edges from the outline. Every joint fits: top boards end plumb over
+      // the side ones, and the side ones are cut along the slope.
+      const slanted = (near: number, far: number, depth: number, off: number, wooden = 0) => {
+        const color = wooden && style.trim ? style.trim.color : frame;
+        const plank = (p: P2, q: P2, p1: P2, q1: P2) => {
+          const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+          if (l < 0.02) return;
+          const [dx, dy] = [(q[0] - p[0]) / l, (q[1] - p[1]) / l];
+          const [ex, ey] = [p1[0] - p[0], p1[1] - p[1]];
+          const start = ex * dx + ey * dy;
+          const [ox, oy] = [ex - dx * start, ey - dy * start];
+          const end = (q1[0] - q[0]) * dx + (q1[1] - q[1]) * dy;
+          parts.push(
+            bar(
+              onWall(wall, p[0] + ox / 2, p[1] + oy / 2, off),
+              onWall(wall, q[0] + ox / 2, q[1] + oy / 2, off),
+              depth,
+              Math.hypot(ox, oy),
+              color,
+              order,
+              {
+                pattern: wooden ? Pattern.Wood : Pattern.Plain,
+                grain: wooden,
+                bevel: 0.006,
+                up: alongX ? [ox, oy, 0] : [0, oy, ox],
+                cut: [start, -end],
+              }
+            )
+          );
+        };
+        const tops = outline.slice(2).reverse();
+        const last = tops.length - 1;
+        const lines = tops.slice(1).map((q, i) => {
+          const [u, y] = tops[i];
+          const k = (q[1] - y) / (q[0] - u);
+          return (at: number, distance: number): P2 => [
+            at,
+            y + k * (at - u) + distance * Math.hypot(1, k),
+          ];
+        });
+        lines.forEach((line, i) => {
+          const from = i === 0 ? a - far : tops[i][0];
+          const to = i === last - 1 ? b + far : tops[i + 1][0];
+          plank(line(from, near), line(to, near), line(from, far), line(to, far));
+        });
+        const [first, final] = [lines[0], lines[last - 1]];
+        plank([a - near, low], first(a - near, near), [a - far, low], first(a - far, near));
+        plank([b + near, low], final(b + near, near), [b + far, low], final(b + far, near));
+      };
+
       const { trim } = style;
       if (trim && !brick && opening.trim !== false) {
         const w = trim.width ?? 0.12;
         const grain = (style.woodGrain ?? 1) * 0.8;
+        if (opening.top) slanted(-0.012, w - 0.012, 0.045, 0.022, grain);
         sides(w / 2 - 0.012, 0).forEach(([p, q, bottom]) => {
+          if (opening.top && !bottom) return;
           // Doors and tall windows stand on the floor and have no board below.
           if (bottom && low < wall.y0 + 0.06) return;
           const level = Math.abs(p[1] - q[1]) < 1e-6;
@@ -498,8 +652,10 @@ export const openingParts = (walls: Wall[], style: Style): { parts: Part[]; pane
       }
 
       const f = opening.kind === 'gate' ? 0.05 : 0.07;
-      sides(-f / 2, 0).forEach(([p, q]) => strip(p, q, f, 0.08, deep, frame));
-      // Joints of sloped frames.
+      if (opening.top) slanted(-f, 0, 0.08, deep);
+      sides(-f / 2, 0).forEach(([p, q, bottom]) => {
+        if (!opening.top || bottom) strip(p, q, f, 0.08, deep, frame);
+      });
       if (opening.kind === 'door') {
         parts.push(
           block(

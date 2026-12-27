@@ -70,9 +70,7 @@ export const kd15: House = {
     // From the posts of the terraces to the walls between them.
     beam([0, 2.23, 0.02], [4.25, 2.23, 0.02], [0.14, 0.22]),
     beam([9.15, 2.23, 0.02], [13.4, 2.23, 0.02], [0.14, 0.22]),
-    // Casings of the big window.
-    beam([6.73, 4.2, -0.13], [8.44, 3.62, -0.13], [0.06, 0.12], grey),
-    beam([6.73, 4.2, -0.13], [5.02, 3.62, -0.13], [0.06, 0.12], grey),
+    // Between the two halves of the big window.
     beam([6.73, 0.12, -0.13], [6.73, 4.15, -0.13], [0.22, 0.05], grey),
   ],
   rails: [

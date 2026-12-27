@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { INFO, timberKit, type InfoKey } from '../content/data';
+import beam145 from '../img/timber/beam-145.webp';
+import beam195 from '../img/timber/beam-195.webp';
+import bowl from '../img/timber/bowl.webp';
+import warmCorner from '../img/timber/warm-corner.webp';
 import {
   MATERIAL_LABELS,
   materialLabel,
@@ -18,8 +22,6 @@ import { Gallery } from './Gallery';
 import { Check, Share } from './icons';
 import { InfoDialog, OptionGroup, ProductDialog, type Choice } from './ProductDialog';
 
-const IMG = 'https://storage.yandexcloud.net/for-projects/kora-dom/lamess';
-
 type Group = { name: 'material' | 'size' | 'bowl' | 'drying'; legend: string; options: Choice[] };
 
 // Options of a timber house.
@@ -28,16 +30,16 @@ const GROUPS: Group[] = [
     name: 'size',
     legend: 'Брус',
     options: [
-      { value: '', label: '145×145', img: `${IMG}/ds145.png` },
-      { value: 'LSize', label: '145×195', img: `${IMG}/ds195.png` },
+      { value: '', label: '145×145', img: beam145 },
+      { value: 'LSize', label: '145×195', img: beam195 },
     ],
   },
   {
     name: 'bowl',
     legend: 'Угол',
     options: [
-      { value: '', label: 'Тёплый угол', img: `${IMG}/hotCorn.png`, info: 'warmCorner' },
-      { value: 'Bowl', label: 'В чашу', img: `${IMG}/bowl.png`, info: 'bowl' },
+      { value: '', label: 'Тёплый угол', img: warmCorner, info: 'warmCorner' },
+      { value: 'Bowl', label: 'В чашу', img: bowl, info: 'bowl' },
     ],
   },
   {
