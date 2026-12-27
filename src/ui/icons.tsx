@@ -85,6 +85,24 @@ export const Turn = (p: IconProps) => (
   </Svg>
 );
 
+export const Snowflake = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8" />
+    <path d="M9.6 4.6L12 7l2.4-2.4M9.6 19.4L12 17l2.4 2.4M6.8 6.3l.9 3.2-3.2.9M17.2 6.3l-.9 3.2 3.2.9M6.8 17.7l.9-3.2-3.2-.9M17.2 17.7l-.9-3.2 3.2-.9" />
+  </Svg>
+);
+export const Moon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z" />
+  </Svg>
+);
+export const Replay = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4.5 12a7.5 7.5 0 107.5-7.5c-2.6 0-4.7 1.2-6.2 3" />
+    <path d="M5.5 3.5v4.2h4.2" />
+  </Svg>
+);
+
 // Feature icons for «Почему дом из бруса» and the steps of «О компании».
 export const Factory = (p: IconProps) => (
   <Svg {...p}>

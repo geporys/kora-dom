@@ -5,7 +5,7 @@ import type { House, Style } from '../types';
 const steel = '#5b463d';
 
 const brick: Style = {
-  wall: { kind: 'brick', color: '#b28a5c', mortar: '#6e5945' },
+  wall: { kind: 'brick', color: '#ab7a52', mortar: '#6f5648' },
   frame: '#3a3d40',
   door: '#3d4043',
   roof: { kind: 'tile', color: '#4e5358' },
@@ -84,8 +84,8 @@ export const kd04: House = {
   ],
   steps: [{ x: [10.8, 11.75], z: [6.25, 8.4], to: 'e', count: 3, kind: 'stone', color: '#b9b4aa' }],
   chimneys: [
-    { at: [7.5, 8.5], size: [1.1, 0.62], top: 6.2, kind: 'brick', color: '#b28a5c' },
-    { at: [2.5, 3.6], size: [0.62, 0.8], top: 6, kind: 'brick', color: '#b28a5c' },
+    { at: [7.5, 8.5], size: [1.1, 0.62], top: 6.2, kind: 'brick', color: '#ab7a52' },
+    { at: [2.5, 3.6], size: [0.62, 0.8], top: 6, kind: 'brick', color: '#ab7a52' },
   ],
   pipes: [
     [9.4, 11.68, 'e'],

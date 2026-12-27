@@ -41,8 +41,15 @@ export type ViewerOptions = {
 export type Viewer = {
   setSeason: (season: Season) => void;
   setEvening: (on: boolean) => void;
+  // By how many pixels the pointer has moved.
   drag: (dx: number, dy: number) => void;
   release: () => void;
+  // Turns the house by itself, in degrees.
+  turn: (by: number) => void;
+  // Closer or farther, as a factor.
+  zoom: (by: number) => void;
+  // Nothing is drawn while the picture is out of sight.
+  pause: (on: boolean) => void;
   // Puts the house together once more.
   replay: () => void;
   resize: () => void;
@@ -68,6 +75,7 @@ const rad = (d: number) => (d * Math.PI) / 180;
 const LAWN = ['#87a559', '#5b8040'];
 const FOV = 27;
 const BUILD_TIME = 3.6;
+const SLOWING = 2.8;
 
 export const createViewer = (canvas: HTMLCanvasElement, options: ViewerOptions): Viewer => {
   const { house } = options;
@@ -168,6 +176,9 @@ export const createViewer = (canvas: HTMLCanvasElement, options: ViewerOptions):
   let az = house.view.az;
   let el = house.view.el ?? 9;
   let azSpeed = 0;
+  let zoom = 1;
+  let zoomNow = 1;
+  let paused = false;
   let dragging = false;
   let time = 0;
   let dirty = true;
@@ -214,6 +225,8 @@ export const createViewer = (canvas: HTMLCanvasElement, options: ViewerOptions):
     return far;
   };
   let widest = 0;
+  // The camera stays outside the walls.
+  const nearest = Math.hypot(extent[0], extent[2]) * 0.5 + 2.5;
 
   const light = () => {
     const s = seasons[winter > 0.5 ? 'winter' : 'summer'];
@@ -278,12 +291,14 @@ export const createViewer = (canvas: HTMLCanvasElement, options: ViewerOptions):
     night = evening ? Math.min(1, night + step) : Math.max(0, night - step);
     if (!dragging) {
       az += azSpeed * dt;
-      azSpeed = damp(azSpeed, 0, 2.8, dt);
+      azSpeed = damp(azSpeed, 0, SLOWING, dt);
     }
     const arrive = 1 - smooth(0, 1, build);
     const turn = az + arrive * 32;
     const tilt = el + arrive * 7;
-    const dist = lerp(distance(turn, tilt), widest, 0.45) * (1 + arrive * 0.12);
+    zoomNow = options.still ? zoom : damp(zoomNow, zoom, 9, dt);
+    const whole = lerp(distance(turn, tilt), widest, 0.45) * (1 + arrive * 0.12);
+    const dist = Math.max(Math.min(whole, nearest), whole / zoomNow);
     const [a, e] = [rad(turn), rad(tilt)];
     camera.position
       .set(Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a))
@@ -298,6 +313,7 @@ export const createViewer = (canvas: HTMLCanvasElement, options: ViewerOptions):
     build < 1 ||
     dragging ||
     Math.abs(azSpeed) > 0.4 ||
+    Math.abs(zoom - zoomNow) > 0.002 ||
     night !== (evening ? 1 : 0) ||
     (winter > 0.5 && !options.still);
 
@@ -323,7 +339,7 @@ export const createViewer = (canvas: HTMLCanvasElement, options: ViewerOptions):
     raf = window.requestAnimationFrame(loop);
     const gap = last ? stamp - last : 16;
     last = stamp;
-    if (!dirty && !moving()) {
+    if (paused || (!dirty && !moving())) {
       slow = 0;
       return;
     }
@@ -362,6 +378,18 @@ export const createViewer = (canvas: HTMLCanvasElement, options: ViewerOptions):
     },
     release: () => {
       dragging = false;
+      dirty = true;
+    },
+    turn: (by) => {
+      azSpeed += by * SLOWING;
+      dirty = true;
+    },
+    zoom: (by) => {
+      zoom = clamp(zoom * by, 1, 2.6);
+      dirty = true;
+    },
+    pause: (on) => {
+      paused = on;
       dirty = true;
     },
     replay: () => {

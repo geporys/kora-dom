@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import models from '../content/models.json';
 import plans from '../content/plans.json';
 
 const STORAGE = 'https://storage.yandexcloud.net/for-projects/kora-dom/';
@@ -138,6 +139,15 @@ export const slugOf = (home: Home) =>
     .replace(/[а-яё]/g, (c) => LATIN[c] ?? c)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+
+// Houses that can be seen in 3D: src/scene/model/houses. The list and the pictures of the models
+// are made by scripts/models.mjs.
+export const modelOf = (home: Home): string | undefined => {
+  const slug = slugOf(home);
+  return (models as string[]).includes(slug) ? slug : undefined;
+};
+export const modelPicture = (slug: string, kind: 'cover' | 'thumb') =>
+  `/photos/model/${slug}${kind === 'thumb' ? '-thumb' : ''}.webp`;
 
 export const useHomes = () => {
   const [homes, setHomes] = useState<Home[] | null>(null);

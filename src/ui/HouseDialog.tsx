@@ -5,6 +5,7 @@ import {
   materialLabel,
   materialsOf,
   metaLine,
+  modelOf,
   optionPrice,
   priceText,
   type Home,
@@ -95,12 +96,23 @@ type HouseDialogProps = {
   home: Home;
   // The material chosen on the first screen or in the filter, if the house can be built of it.
   preferred?: Material;
+  // The card shows the 3D model, not the photos.
+  inModel: boolean;
+  onModel: (on: boolean) => void;
   shown: boolean;
   onClose: () => void;
   onOrder: (comment: string) => void;
 };
 
-export const HouseDialog = ({ home, preferred, shown, onClose, onOrder }: HouseDialogProps) => {
+export const HouseDialog = ({
+  home,
+  preferred,
+  inModel,
+  onModel,
+  shown,
+  onClose,
+  onOrder,
+}: HouseDialogProps) => {
   const materials = materialsOf(home);
   const [choice, setChoice] = useState({
     material: preferred && materials.includes(preferred) ? preferred : materials[0],
@@ -154,7 +166,15 @@ export const HouseDialog = ({ home, preferred, shown, onClose, onOrder }: HouseD
       actions={<ShareButton title={home.title} />}
       shown={shown}
       onClose={onClose}
-      media={<Gallery images={home.imgs} title={home.title} />}
+      media={
+        <Gallery
+          images={home.imgs}
+          title={home.title}
+          model={modelOf(home)}
+          inModel={inModel}
+          onModel={onModel}
+        />
+      }
       bar={
         <>
           <span className="modal__price" aria-live="polite">

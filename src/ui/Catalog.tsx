@@ -3,6 +3,8 @@ import {
   materialLabel,
   materialsOf,
   metaLine,
+  modelOf,
+  modelPicture,
   plansOf,
   plural,
   priceText,
@@ -18,7 +20,7 @@ import { nb } from '../lib/typo';
 import { PhoneLink, Photo, Segmented } from './bits';
 
 export type MaterialFilter = Material | 'all';
-type View = 'photo' | 'plan';
+type View = 'photo' | 'plan' | 'model';
 
 const MATERIALS: { value: MaterialFilter; label: string }[] = [
   { value: 'all', label: 'Все' },
@@ -34,26 +36,25 @@ const FLOORS = [
 const VIEWS: { value: View; label: string }[] = [
   { value: 'photo', label: 'Фото' },
   { value: 'plan', label: 'Планировка' },
+  { value: 'model', label: '3D' },
 ];
 // Cards shown at first: rows of three, and an even number for two columns.
 const FIRST = 12;
 const FRAME = 3 / 2;
 
-const HouseCard = ({
-  home,
-  view,
-  onOpen,
-}: {
-  home: Home;
-  view: View;
-  onOpen: (home: Home, picture: HTMLElement | null) => void;
-}) => {
+// The picture of the card grows into the open house; inModel: into its 3D model.
+export type OpenHouse = (home: Home, picture?: HTMLElement | null, inModel?: boolean) => void;
+
+const HouseCard = ({ home, view, onOpen }: { home: Home; view: View; onOpen: OpenHouse }) => {
   const price = startingPrice(home);
   const [plan] = plansOf(home);
   const planSrc = plan && smallCopy(plan, 'cover');
   const [pictures, measure] = usePictures();
   const fit = planSrc ? fitFor(pictures[planSrc], FRAME) : null;
   const showPlan = view === 'plan' && Boolean(plan);
+  const model = modelOf(home);
+  const inModel = view === 'model' && Boolean(model);
+  const [modelReady, setModelReady] = useState(false);
 
   return (
     <a
@@ -62,7 +63,10 @@ const HouseCard = ({
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
-        onOpen(home, e.currentTarget.querySelector('.card__photo'));
+        const picture = e.currentTarget.querySelector<HTMLElement>(
+          inModel ? '.card__model' : '.card__photo'
+        );
+        onOpen(home, picture, inModel);
       }}
     >
       <div className="card__media">
@@ -86,6 +90,15 @@ const HouseCard = ({
             onLoad={(e) => measure(planSrc, e.currentTarget)}
           />
         )}
+        {model && inModel && (
+          <img
+            className={`card__model${modelReady ? ' is-shown' : ''}`}
+            src={modelPicture(model, 'cover')}
+            alt={`3D-модель ${home.title}`}
+            loading="lazy"
+            onLoad={() => setModelReady(true)}
+          />
+        )}
         <span className="badge card__badge">{materialLabel(home)}</span>
       </div>
       <h3 className="card__title">{home.title}</h3>
@@ -100,7 +113,7 @@ type CatalogProps = {
   failed: boolean;
   material: MaterialFilter;
   onMaterial: (material: MaterialFilter) => void;
-  onOpen: (home: Home, picture: HTMLElement | null) => void;
+  onOpen: OpenHouse;
 };
 
 export const Catalog = ({ homes, failed, material, onMaterial, onOpen }: CatalogProps) => {

@@ -15,6 +15,8 @@ export const unlockScroll = () => {
   if (!locks) document.documentElement.classList.remove('is-locked');
 };
 
+export const isLocked = () => locks > 0;
+
 // Modal behaviour: locks page scroll, moves focus to the dialog, keeps Tab inside, closes on
 // Escape and returns focus to where it was when the dialog closes. The panel needs tabIndex={-1}.
 export const useDialog = (panelRef: RefObject<HTMLElement | null>, onClose: () => void) => {
