@@ -64,6 +64,10 @@ export const kd05: House = {
     { kind: 'hip', x: [1.97, 10.95], z: [3.5, 13.75], y: 2.98, k: 0.44 },
   ],
   decks: [{ x: [2.5, 10.4], z: [10.4, 13.2], lay: 'x' }],
+  lamps: [
+    [4.1, 2.3, 11.6],
+    [8.7, 2.3, 11.6],
+  ],
   posts: [post(2.6), post(5.16), post(7.73), post(10.3)],
   // The board along the edge of the floor.
   boxes: [

@@ -80,6 +80,11 @@ The catalog and the strip in a house card use small copies of the photos, kept i
 `public/photos/`. After adding houses run `npm run photos` and deploy the site; until then the
 new houses are shown from the originals, only slower.
 
+The «3D» tile appears in a house card when the site has a model with the name of the house:
+«КД-18» needs `src/scene/model/houses/kd-18.ts`, a line in `houses/index.ts`, then
+`npm run models` and a deploy. A house without a model simply has no such tile. Where there is no
+floor plan, sizes of a model are estimated from the photos.
+
 ## Lumber
 
 The «Пиломатериалы» section is part of the site code, not of `home.json`: the products are the

@@ -240,7 +240,9 @@ export const createViewer = (canvas: HTMLCanvasElement, options: ViewerOptions):
     mixMood(moods.summer, moods.day, winter > 0.5 ? 1 : 0, day);
     // The sun stands to one side of the usual view, wherever the house looks.
     day.az = house.view.az + (house.view.sun ?? 38);
-    mixMood(day, { ...moods.night, az: day.az + 14 }, night, now);
+    // Snow lights the evening by itself; without it the roofs would be black.
+    const moon = winter > 0.5 ? {} : { sunPower: 1.3, ambient: 1.6 };
+    mixMood(day, { ...moods.night, ...moon, az: day.az + 14 }, night, now);
   };
 
   const draw = (view: Camera) => {

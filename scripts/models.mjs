@@ -10,7 +10,7 @@ import { createServer } from 'vite';
 
 const OUT = new URL('../public/photos/model/', import.meta.url);
 const KINDS = [
-  { suffix: '', size: [960, 640], quality: 80 },
+  { suffix: '', size: [960, 640], quality: 76 },
   { suffix: '-thumb', size: [240, 180], scale: 2, quality: 74 },
 ];
 

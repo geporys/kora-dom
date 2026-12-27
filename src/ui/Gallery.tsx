@@ -33,11 +33,15 @@ export const Gallery = ({ images, title, model, inModel = false, onModel }: Gall
     if (inModel) setMet(true);
   }, [inModel]);
   useEffect(() => {
-    strip.current?.children[index]?.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest',
-      behavior: 'smooth',
-    });
+    // Only the strip moves, never the card around it.
+    const list = strip.current;
+    const thumb = list?.children[index];
+    if (!list || !thumb) return;
+    const [all, one] = [list.getBoundingClientRect(), thumb.getBoundingClientRect()];
+    const before = one.left - all.left - 12;
+    const after = one.right - all.right + 12;
+    const by = before < 0 ? before : Math.max(0, after);
+    if (by) list.scrollBy({ left: by, behavior: 'smooth' });
   }, [index]);
 
   const go = (step: number) => setIndex((i) => (i + step + count) % count);
