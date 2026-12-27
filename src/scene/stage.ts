@@ -28,18 +28,18 @@ import {
   windowParts,
   type Part,
 } from './house';
-import { houseUniforms, orderRange, partsMesh, stackKit } from './parts';
+import { makeHouseUniforms, orderRange, partsMesh, stackKit } from './parts';
 import {
   createFlakes,
   createGround,
   createSky,
-  flakeUniforms,
-  groundUniforms,
+  makeFlakeUniforms,
+  makeGroundUniforms,
+  makeSkyUniforms,
   setSky,
-  skyUniforms,
 } from './world';
-import { createForest, treeUniforms } from './trees';
-import { createGlass, createRoofSnow, createSmoke, createWire, roofSnowUniforms } from './details';
+import { createForest, makeTreeUniforms } from './trees';
+import { createGlass, createRoofSnow, createSmoke, createWire, makeSnowUniforms } from './details';
 import { createPlan } from './plan';
 import { PHOTO, photoPose } from './photo';
 import {
@@ -169,12 +169,17 @@ export const createStage = (canvas: HTMLCanvasElement, options: StageOptions): S
   scene.add(sun, sun.target, sky, fill, terraceLamp, porchLamp);
 
   // World.
-  scene.add(createSky());
-  const ground = createGround();
+  const skyUniforms = makeSkyUniforms();
+  const groundUniforms = makeGroundUniforms();
+  const treeUniforms = makeTreeUniforms();
+  const flakeUniforms = makeFlakeUniforms();
+  const houseUniforms = makeHouseUniforms();
+  scene.add(createSky(skyUniforms));
+  const ground = createGround(groundUniforms);
   scene.add(ground);
-  const forest = createForest(!phone);
+  const forest = createForest(treeUniforms, !phone);
   forest.forEach((mesh) => scene.add(mesh));
-  const flakes = createFlakes(phone ? 700 : 1500);
+  const flakes = createFlakes(phone ? 700 : 1500, flakeUniforms);
   scene.add(flakes);
 
   // House.
@@ -191,12 +196,14 @@ export const createStage = (canvas: HTMLCanvasElement, options: StageOptions): S
   const common: Part[] = [...shared, ...roof, ...trims];
 
   const timberMesh = partsMesh(timber, {
+    uniforms: houseUniforms,
     bevel: 0.014,
     roughness: 0.78,
     stack: stacks.poses,
     range,
   });
   const commonMesh = partsMesh(common, {
+    uniforms: houseUniforms,
     bevel: 0.01,
     roughness: 0.76,
     stack: stacks.poses,
@@ -214,6 +221,7 @@ export const createStage = (canvas: HTMLCanvasElement, options: StageOptions): S
     if (!mesh) {
       const parts = look === 'frame' ? framedWalls() : brickWalls();
       mesh = partsMesh(parts, {
+        uniforms: houseUniforms,
         bevel: look === 'frame' ? 0.009 : 0,
         roughness: look === 'frame' ? 0.7 : 0.88,
         range: [0, 1e9],
@@ -226,8 +234,9 @@ export const createStage = (canvas: HTMLCanvasElement, options: StageOptions): S
     return mesh;
   };
 
-  const glass = createGlass(panes, range);
-  const roofSnow = createRoofSnow();
+  const glass = createGlass(panes, range, skyUniforms, houseUniforms);
+  const roofSnowUniforms = makeSnowUniforms();
+  const roofSnow = createRoofSnow(roofSnowUniforms);
   const plan = createPlan(!phone);
   plan.mesh.position.y = 0.012;
   const wire = createWire();
@@ -528,7 +537,7 @@ export const createStage = (canvas: HTMLCanvasElement, options: StageOptions): S
     sky.color.copy(now.sky);
     sky.groundColor.copy(now.bounce);
     sky.intensity = now.ambient;
-    setSky(now.top, now.middle, now.horizon, now.halo);
+    setSky(skyUniforms, now);
     skyUniforms.uStars.value = now.stars;
     const fog = scene.fog as Fog;
     fog.color.copy(now.horizon);

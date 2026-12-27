@@ -76,6 +76,18 @@ export const moods = {
     0,
     [1, 1, 1]
   ),
+  // A clear day in June, for the houses of the catalogue.
+  summer: mood(
+    ['#6fa6d8', '#b5d5ec', '#e3eef4'],
+    '#fff2d6',
+    ['#fff0d6', 3.5],
+    ['#d3e1ef', '#cfcfb8', 2.7],
+    40,
+    41,
+    0,
+    0,
+    [1, 1, 1]
+  ),
   // The low sun of the site photo.
   gold: mood(
     ['#7fafd9', '#c3dbec', '#eef0ee'],
