@@ -29,9 +29,9 @@ const gable = (on: Side, at: number): Opening[] => [
   {
     on,
     at,
-    u: [2.42, 6.5],
+    u: [2.28, 6.64],
     y: [5.13, 6.4],
-    top: [5.23, 4.46, 6.4, 5.23],
+    top: [5.15, 4.46, 6.4, 5.15],
     v: [0.5],
     trim: false,
   },
@@ -128,6 +128,8 @@ export const bp150: House = {
     { a: [0.78, 4.73, 5.5], b: [2.29, 5.6, 5.5], size: [0.82, 0.12], color: '#59626d' },
     { a: [0.9, 4.81, 5.5], b: [2.17, 5.54, 5.5], size: [0.62, 0.13], color: '#8fb0d6' },
   ],
+  // Behind the logs in the inner corner.
+  boxes: [{ x: [1, 1.11], y: [0, 4.2], z: [4.09, 4.2], color: wood }],
   rails: [
     rail(0.2, 4.16, 5),
     rail(4.36, 6.44, 3),

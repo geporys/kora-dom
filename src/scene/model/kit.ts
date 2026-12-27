@@ -489,6 +489,11 @@ export const roofMesh = (
         '#include <color_fragment>',
         'vec2 lean;\ndiffuseColor.rgb = coverTone(vCover, vKind.y, vSt, vKind.x * 9., lean);'
       )
+      // A rough roof does not turn white against the sun.
+      .replace(
+        '#include <lights_physical_fragment>',
+        '#include <lights_physical_fragment>\nmaterial.specularF90 = .22;'
+      )
       .replace(
         '#include <normal_fragment_maps>',
         /* glsl */ `

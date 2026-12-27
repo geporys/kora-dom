@@ -224,15 +224,24 @@ const fitted = (wall: Wall, step: number): Opening[] =>
     return { ...opening, y: [fit(opening.y[0]), fit(opening.y[1])] };
   });
 
+// Bottom and top of a course, and its height.
+type Row = [P2, P2, number];
+// The last course goes up to the roof: it is lower than the others, or ends in a point.
+const lastRow = (wall: Wall, [from, to]: P2, y0: number, step: number): Row => {
+  const count = Math.max(1, Math.ceil((to - from) / 0.02));
+  const line = Array.from({ length: count + 1 }, (_, i) => lerp(from, to, i / count));
+  const peak = Math.max(...line.map(wall.top));
+  const level = line.filter((u) => wall.top(u) > peak - 0.006);
+  return [[from, to], [level[0], level[level.length - 1]], Math.min(step, peak - y0)];
+};
+
 const courses = (wall: Wall, step: number, w: number, make: Partial<Part>, max: number): Part[] => {
   const parts: Part[] = [];
   const beams = wall.kind.kind === 'beam';
-  const reach: P2 = beams ? [wall.convex[0] ? STUB : 0, wall.convex[1] ? STUB : 0] : [0, 0];
-  // Boards and bricks of two walls meet at a corner without sharing the same face.
-  if (!beams && !isAlongX(wall.on)) {
-    reach[0] = wall.convex[0] ? -0.006 : 0;
-    reach[1] = wall.convex[1] ? -0.006 : 0;
-  }
+  // Logs stick out of an outer corner. Boards and bricks of two walls meet there without sharing
+  // the same face. In an inner corner walls touch only by an edge, so they go on inside the house.
+  const outer = beams ? STUB : isAlongX(wall.on) ? 0 : -0.006;
+  const reach = wall.convex.map((convex) => (convex ? outer : THICK * 0.9)) as P2;
   const holes = wall.openings.map(outlineOf);
   const alongX = isAlongX(wall.on);
   for (let i = 0; wall.y0 + i * step < wall.peak - 0.03; i += 1) {
@@ -242,12 +251,13 @@ const courses = (wall: Wall, step: number, w: number, make: Partial<Part>, max: 
     const same =
       low.length === high.length &&
       low.every((span, k) => span[0] < high[k][1] && span[1] > high[k][0]);
-    // The last course under a slope ends in a point.
     const rows = same
-      ? low.map((span, k): [P2, P2] => [span, high[k]])
-      : spansAt(wall, y0 + step / 2, reach, holes).map((span): [P2, P2] => [span, span]);
-    rows.forEach(([bottom, top]) => {
-      if (bottom[1] - bottom[0] < 0.03) return;
+      ? low.map((span, k): Row => [span, high[k], step])
+      : high.length
+        ? spansAt(wall, y0 + step / 2, reach, holes).map((span): Row => [span, span, step])
+        : low.map((span) => lastRow(wall, span, y0, step));
+    rows.forEach(([bottom, top, high]) => {
+      if (bottom[1] - bottom[0] < 0.03 || high < 0.01) return;
       const list = pieces(bottom, i + w, max);
       list.forEach(([a, b], k) => {
         const cut: P2 = [
@@ -255,10 +265,10 @@ const courses = (wall: Wall, step: number, w: number, make: Partial<Part>, max: 
           k === list.length - 1 ? bottom[1] - top[1] : 0,
         ];
         const u = (a + b) / 2;
-        const c = onWall(wall, u, y0 + step / 2, -THICK / 2);
+        const c = onWall(wall, u, y0 + high / 2, -THICK / 2);
         parts.push({
           c,
-          s: alongX ? [b - a, step, THICK] : [THICK, step, b - a],
+          s: alongX ? [b - a, high, THICK] : [THICK, high, b - a],
           axis: alongX ? 0 : 2,
           cut,
           color: wall.kind.color,

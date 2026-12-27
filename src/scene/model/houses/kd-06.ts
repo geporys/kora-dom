@@ -1,4 +1,4 @@
-import type { House, P2, P3, Style } from '../types';
+import type { Beam, House, P2, P3, Style } from '../types';
 
 // КД-06, by its photos and plan. The entrance is at the bottom of the plan, the terrace at the top.
 
@@ -28,6 +28,18 @@ const siding: Style = {
 const porch = 0.2;
 const terrace = 0.12;
 const board = (x: P2, y: P2, z: P2, color = dark) => ({ x, y, z, color, pattern: 'wood' as const });
+
+// The railing of the terrace: one long cross between two posts.
+const cross = (from: number, to: number): Beam[] => {
+  const z = -2.12;
+  const [low, high] = [terrace + 0.12, terrace + 0.72];
+  return [
+    { a: [from, high, z], b: [to, high, z], size: [0.09, 0.055] },
+    { a: [from, low, z], b: [to, low, z], size: [0.06, 0.055] },
+    { a: [from, low + 0.03, z], b: [to, high - 0.05, z], size: [0.034, 0.075] },
+    { a: [from, high - 0.05, z], b: [to, low + 0.03, z], size: [0.034, 0.075] },
+  ];
+};
 
 export const kd06: House = {
   base: 0.3,
@@ -98,17 +110,17 @@ export const kd06: House = {
     }),
     { a: [3.6, 2.2, 8.3], b: [7.15, 2.2, 8.3], size: [0.15, 0.16], color: honey },
     { a: [-0.36, 1.86, -2.12], b: [4.15, 1.86, -2.12], size: [0.15, 0.16], color: honey },
+    ...cross(0.2, 2.12),
+    ...cross(2.28, 4.04),
   ],
   rails: [
     { a: [4.5, 8.3], b: [7.04, 8.3], y: porch, h: 0.75, kind: 'cross', posts: 3 },
     { a: [4.42, 6.75], b: [4.42, 8.2], y: porch, h: 0.75, kind: 'cross', posts: 0 },
-    { a: [0.2, -2.12], b: [2.12, -2.12], y: terrace, h: 0.75, kind: 'cross', posts: 0 },
-    { a: [2.28, -2.12], b: [4.04, -2.12], y: terrace, h: 0.75, kind: 'cross', posts: 0 },
   ],
   steps: [
     { x: [7.24, 8.12], z: [6.85, 8.42], to: 'e', count: 3, y: porch },
-    { x: [-0.62, 0], z: [-2.24, -0.02], to: 'w', count: 2, y: terrace },
-    { x: [4.24, 4.86], z: [-2.1, -0.1], to: 'e', count: 2, y: terrace },
+    { x: [-0.84, 0], z: [-2.24, -0.02], to: 'w', count: 3, y: terrace },
+    { x: [4.24, 5.05], z: [-2.1, -0.1], to: 'e', count: 3, y: terrace },
   ],
   boxes: [
     // Boards along the edges of the porch and of the terrace.

@@ -3,21 +3,21 @@ import type { Box, House, P2, P3, Style } from '../types';
 // КД-09, by its photos. The entrance is at the bottom of the plan. The left gable is not in the
 // photos: its windows are taken from the plan.
 
-const brown = '#93705c';
+const brown = '#917361';
 const dark = '#43474a';
 const paving = '#a19e98';
 
 const brick: Style = {
-  wall: { kind: 'brick', color: brown, mortar: '#54463e' },
+  wall: { kind: 'brick', color: brown, mortar: '#3f3631' },
   frame: '#35393c',
-  door: '#8d5f43',
+  door: '#75503b',
   roof: { kind: 'tile', color: '#5b5d60' },
   fascia: dark,
   soffit: '#3c4043',
   gutter: '#3f4346',
   post: brown,
   rail: dark,
-  deck: '#a87f60',
+  deck: '#a18069',
   plinth: { kind: 'plain', color: '#5d5f62' },
   woodGrain: 0.5,
 };

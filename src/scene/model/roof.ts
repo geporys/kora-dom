@@ -322,6 +322,11 @@ export const roofParts = (slope: Slope, style: Style, all: Slope[]): Part[] => {
 
   const order = ROOF_ORDER.trims + later;
   const deep = slope.open ? 0.24 : slope.depth;
+  // Is there another slope behind the ridge?
+  const facing = all.some(
+    ({ roof, down }) =>
+      roof === slope.roof && down[0] === -slope.down[0] && down[1] === -slope.down[1]
+  );
   edgesOf(slope).forEach((edge) => {
     const a = pointOn(slope, ...edge.a);
     const b = pointOn(slope, ...edge.b);
@@ -331,19 +336,21 @@ export const roofParts = (slope: Slope, style: Style, all: Slope[]): Part[] => {
         const q = add(p, out, off);
         return [q[0], q[1] - below, q[2]];
       };
+      // At the ridge the boards of both slopes meet with a plumb joint.
+      const meets = facing && edge.a[1] < 0.01;
+      const board = (off: number, below: number, width: number, height: number) => {
+        const from = meets ? pointOn(slope, edge.a[0], (slope.k * cos * height) / 2 - 0.006) : a;
+        return {
+          ends: [lift(from, off, below), lift(b, off, below)] as const,
+          size: [width, height] as const,
+          extra: { up, ...(meets && { cut: [-slope.k * height, 0] as P2 }) },
+        };
+      };
+      const face = board(0.02, deep / 2 + 0.01, 0.045, (deep + 0.02) * cos);
+      const cap = board(0.03, 0.005, 0.1, 0.05);
       parts.push(
-        bar(
-          lift(a, 0.02, deep / 2 + 0.01),
-          lift(b, 0.02, deep / 2 + 0.01),
-          0.045,
-          (deep + 0.02) * cos,
-          style.fascia,
-          order,
-          { ...wood(grain), up }
-        ),
-        bar(lift(a, 0.03, 0.005), lift(b, 0.03, 0.005), 0.1, 0.05, slope.cover.color, order + 0.1, {
-          up,
-        })
+        bar(...face.ends, ...face.size, style.fascia, order, { ...wood(grain), ...face.extra }),
+        bar(...cap.ends, ...cap.size, slope.cover.color, order + 0.1, cap.extra)
       );
       return;
     }

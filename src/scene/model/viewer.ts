@@ -72,7 +72,7 @@ const damp = (a: number, b: number, rate: number, dt: number) =>
   lerp(a, b, 1 - Math.exp(-rate * dt));
 const rad = (d: number) => (d * Math.PI) / 180;
 
-const LAWN = ['#87a559', '#5b8040'];
+const LAWN = ['#7c9857', '#567742'];
 const FOV = 27;
 const BUILD_TIME = 3.6;
 const SLOWING = 2.8;
@@ -150,7 +150,9 @@ export const createViewer = (canvas: HTMLCanvasElement, options: ViewerOptions):
   sun.shadow.normalBias = 0.025;
   sun.shadow.radius = 2.2;
   const skyLight = new HemisphereLight('#ffffff', '#ffffff', 1);
-  scene.add(sun, sun.target, skyLight);
+  // Stands behind the viewer and lights the sides turned away from the sun.
+  const fill = new DirectionalLight('#ffffff', 0);
+  scene.add(sun, sun.target, skyLight, fill);
   const lampAt: P3[] =
     house.lamps ||
     (house.decks || [])
@@ -275,6 +277,10 @@ export const createViewer = (canvas: HTMLCanvasElement, options: ViewerOptions):
     view.updateMatrixWorld();
     const eye = view.getWorldPosition(from);
     const flat = Math.max(1, Math.hypot(eye.x, eye.z));
+    const against = 0.5 - ((eye.x / flat) * Math.cos(a) + (eye.z / flat) * Math.sin(a)) / 2;
+    fill.position.copy(eye);
+    fill.color.copy(now.sky);
+    fill.intensity = now.sunPower * 0.42 * smooth(0.3, 0.9, against);
     treeUniforms.uEye.value.set(eye.x / flat, eye.z / flat);
     treeUniforms.uEyeDist.value = flat;
     fog.near = flat - 4;

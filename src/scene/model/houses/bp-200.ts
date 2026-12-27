@@ -3,7 +3,7 @@ import type { Beam, Box, House, P2, P3, Screen, Style } from '../types';
 // БП-200. Sizes of the plan, heights of the facades. The front with the two-storey windows is at
 // +z, the veranda goes around its left corner; its roof has a ridge over the front wall.
 
-const wood = '#cba077';
+const wood = '#c9a27d';
 const white = '#f1efec';
 const dark = '#7c4c3e';
 
@@ -12,14 +12,14 @@ const honey: Style = {
   trim: { color: white, width: 0.1 },
   frame: white,
   door: white,
-  roof: { kind: 'shingle', color: '#564541', mix: 0.8 },
+  roof: { kind: 'shingle', color: '#4b3832', mix: 0.8 },
   fascia: '#d5a878',
   soffit: '#c39767',
   gutter: '#5d3831',
   post: '#d0a474',
   rail: dark,
   deck: '#b0865f',
-  plinth: { kind: 'rubble', color: '#8f9189' },
+  plinth: { kind: 'rubble', color: '#a5a28f' },
   woodGrain: 0.5,
 };
 
@@ -68,19 +68,19 @@ export const bp200: House = {
     // The front: two storeys of glass between the verandas.
     { on: 's', at: 9.08, u: [4.28, 5.86], y: [0.38, 2.47], grid: [2, 2] },
     { on: 's', at: 9.08, u: [6.17, 7.75], y: [0.38, 2.47], grid: [2, 2] },
-    { on: 's', at: 9.08, u: [4.28, 5.86], y: [3.04, 5.15], top: [4.22, 5.15], grid: [2, 2] },
-    { on: 's', at: 9.08, u: [6.17, 7.75], y: [3.04, 5.15], top: [5.15, 4.22], grid: [2, 2] },
+    { on: 's', at: 9.08, u: [4.28, 5.86], y: [3.04, 5.13], top: [4.2, 5.13], grid: [2, 2] },
+    { on: 's', at: 9.08, u: [6.17, 7.75], y: [3.04, 5.13], top: [5.13, 4.2], grid: [2, 2] },
     { on: 's', at: 7.57, u: [1.2, 2.78], y: [0.38, 2.47], grid: [2, 2] },
     { on: 's', at: 7.57, u: [9.23, 10.81], y: [0.38, 2.47], grid: [2, 2] },
     // Right gable.
     { on: 'e', u: [1.91, 3.43], y: [0.95, 2.47], grid: [2, 2] },
     { on: 'e', u: [4.14, 5.66], y: [0.95, 2.47], grid: [2, 2] },
-    { on: 'e', u: [1.91, 3.43], y: [3.8, 5.18], top: [4.54, 5.18], grid: [2, 2] },
-    { on: 'e', u: [4.14, 5.66], y: [3.8, 5.18], top: [5.18, 4.54], grid: [2, 2] },
+    { on: 'e', u: [1.91, 3.43], y: [3.8, 5.13], top: [4.5, 5.13], grid: [2, 2] },
+    { on: 'e', u: [4.14, 5.66], y: [3.8, 5.13], top: [5.13, 4.5], grid: [2, 2] },
     // Left gable: two glass doors to the veranda.
     { on: 'w', u: [1.9, 3.43], y: [0.95, 2.47], grid: [2, 2] },
-    { on: 'w', u: [1.9, 3.43], y: [3.8, 5.18], top: [4.54, 5.18], grid: [2, 2] },
-    { on: 'w', u: [4.14, 5.66], y: [3.8, 5.18], top: [5.18, 4.54], grid: [2, 2] },
+    { on: 'w', u: [1.9, 3.43], y: [3.8, 5.13], top: [4.5, 5.13], grid: [2, 2] },
+    { on: 'w', u: [4.14, 5.66], y: [3.8, 5.13], top: [5.13, 4.5], grid: [2, 2] },
     { on: 'w', u: [4.38, 5.27], y: [0, 2.28], grid: [2, 3] },
     { on: 'w', u: [5.99, 6.88], y: [0, 2.28], grid: [2, 3] },
     // The back.
@@ -187,7 +187,13 @@ export const bp200: House = {
     laths(-0.025, [1.84, 3.51], [0.02, 0.94]),
     laths(-0.025, [1.84, 3.51], [2.58, 3.7]),
   ],
-  boxes: [...ladder(0.3, 2.6), ...ladder(2.92, 5.25)],
+  boxes: [
+    ...ladder(0.3, 2.6),
+    ...ladder(2.92, 5.25),
+    // Behind the logs in the inner corners.
+    { x: [3.84, 3.95], y: [0, 4.3], z: [7.46, 7.56], color: wood },
+    { x: [8.11, 8.22], y: [0, 4.3], z: [7.46, 7.56], color: wood },
+  ],
   steps: [
     { x: [3.83, 8.23], z: [10.98, 11.98], to: 's', count: 3, kind: 'board' },
     { x: [-2.55, -1.575], z: [3.68, 7.61], to: 'w', count: 3, kind: 'board' },
