@@ -1,46 +1,38 @@
 {
-  "name": "kora_dom2.0",
-  "version": "0.1.0",
+  "name": "kora-dom",
+  "version": "3.0.0",
   "private": true,
-  "dependencies": {
-    "@material-ui/core": "^4.9.10",
-    "@material-ui/icons": "^4.9.1",
-    "@material-ui/lab": "^4.0.0-alpha.50",
-    "@material-ui/styles": "^4.9.10",
-    "@testing-library/jest-dom": "^4.2.4",
-    "@testing-library/react": "^9.5.0",
-    "@testing-library/user-event": "^7.2.1",
-    "axios": "^0.19.2",
-    "react": "^16.13.1",
-    "react-dom": "^16.13.1",
-    "react-image-gallery": "^1.0.7",
-    "react-scripts": "3.4.1",
-    "react-yandex-maps": "^4.2.0",
-    "scroll-to-element": "^2.0.3",
-    "uniqid": "^5.2.0"
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node scripts/prerender.mjs",
+    "preview": "vite preview --host",
+    "photos": "node scripts/photos.mjs",
+    "format": "prettier --write src scripts vite.config.ts"
   },
-  "eslintConfig": {
-    "extends": "react-app"
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 100,
+    "trailingComma": "es5"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.22.20"
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "prettier": "3.10.3",
+    "sharp": "^0.35.6",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
   }
 }

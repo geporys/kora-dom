@@ -14,11 +14,7 @@ Everything lives in the folder `default` (b1goa7ukvdvo2v84g7ok) of the cloud `cl
 
 ## Deploy the site
 
-Build locally (react-scripts 3 needs the legacy OpenSSL flag on Node 17+):
-
-```bash
-NODE_OPTIONS=--openssl-legacy-provider GENERATE_SOURCEMAP=false npx react-scripts build
-```
+Build locally with Node 22: `npm run build`.
 
 Then upload `build/` with `cloud/deploy-site.sh build` from any machine with the `yc` CLI,
 for example Cloud Shell in the console. The script sets the right content types and cache headers;
@@ -42,10 +38,9 @@ uploading through the console web page does not, and the site then loads without
   or the consoles lose access. Both have `https://koradom.ru/sitemap.xml`.
 - A missing path returns 404 with the page as its body (the bucket's error document), so typos in
   links do not create duplicate pages in search.
-- The text inside `<div id="root">` in `public/index.html` (all page texts, made from
-  `src/site/data.js`) is for robots and visitors without
-  JavaScript; React replaces it on start. Keep it in step with the page, and never hide it with
-  CSS (off-screen, `display: none`): Yandex and Google treat hidden text as spam.
+- `npm run build` renders the page into `build/index.html` (`scripts/prerender.mjs`), so robots
+  and visitors without JavaScript get all its texts except the houses. Never add text for
+  robots only: Yandex and Google treat hidden text as spam.
 
 ## Add or change houses
 
@@ -64,9 +59,11 @@ Optional fields:
   A house that can be built of several materials has a list, `["timber", "frame"]`: the badge
   is «Брус, каркас», both filters show it, and the house card asks for the material.
 - `priceFrom: true`: the price is a starting one, shown as «от 5 000 000 ₽».
+- `plans`: links to the floor plans; the first one is the picture of the «Планировка» view of the
+  catalog. For the houses that do not have the field the plans are in `src/content/plans.json`.
 
-To look at a new list before publishing it, put it next to a local build and build with
-`REACT_APP_HOMES_URL=/home.preview.json` (any URL the browser can fetch). Build the site for
+To look at a new list before publishing it, build or run the site with
+`VITE_HOMES_URL=/home.preview.json` (any URL the browser can fetch). Build the site for
 the bucket without it.
 
 The list order in the file is the order on the site. A copy of each previous version
@@ -74,20 +71,21 @@ is kept next to it as `home.backup-YYYY-MM-DD.json`.
 
 Photos go to `kora-dom/houses/`. The first one is the catalog card. The house card shows
 them in a 3:2 frame: landscape photos fill it and lose a little at the edges, portrait
-and square ones sit on a beige background. Plans and facade drawings on a plain white
+and square ones sit on a light background. An empty white strip under a photo is cut off. Plans and facade drawings on a plain white
 or black background are recognised by their edges and are shown whole, on their own
 background colour. A 3D plan on a shaded background is zoomed in to fill the frame
-instead (it loses at most a tenth on each side), so no lines show around it. The hero
-pictures open the house whose `imgs` contain them (see `src/site/Hero.jsx`).
+instead (it loses at most a tenth on each side), so no lines show around it.
+
+The catalog and the strip in a house card use small copies of the photos, kept in
+`public/photos/`. After adding houses run `npm run photos` and deploy the site; until then the
+new houses are shown from the originals, only slower.
 
 ## Lumber
 
 The «Пиломатериалы» section is part of the site code, not of `home.json`: the products are the
-`LUMBER` list in `src/site/data.js`, so a change needs a rebuild and a deploy. Repeat it in the
-static text of `public/index.html`. The pictures are in `src/site/img/lumber/`: boards cut out on
-a transparent background, running off the right edge, as WebP in three sizes: `<id>.webp`
-(1000x750, the open card), `<id>-s.webp` (480x360, the grid) and `<id>-m.webp` (480x480, the
-narrow cards of tablets and phones).
+`LUMBER` list in `src/content/data.ts`, so a change needs a rebuild and a deploy. The pictures are
+in `src/img/lumber/`: boards cut out on a transparent background, running off the right edge, as
+WebP: `<id>.webp` (1000x750) and `<id>-s.webp` (480x360, the rows on phones).
 
 ## Update the order function
 

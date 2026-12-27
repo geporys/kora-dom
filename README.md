@@ -1,132 +1,37 @@
-# Kora DOM 2.0
+# KORA DOM
 
-The KORA DOM website (https://koradom.ru): plain React 16 and CSS, no UI library.
+The website of KORA DOM, https://koradom.ru: React 19, TypeScript, Vite and three.js. No UI
+library: all styles are in `src/styles.css`.
 
-## Code layout
+## Run
 
-* `src/App.jsx`: the page, section by section.
-* `src/site/`: the sections and components (header, hero, catalog, house card, order form, footer).
-  * `data.js`: the texts (about, advantages, FAQ, kit list, «Подробнее» explanations).
-  * `util.js`: prices and option keys of a house.
-* `src/index.css`: all styles. Colours, fonts and sizes are CSS variables at the top.
-* `src/fonts/`: Manrope (SIL Open Font License), the only font, served from the site itself.
-* `src/contacts.js`: phone, e-mail, address and opening hours.
-* The houses come from `home.json` in Object Storage, not from the code; see `cloud/README.md`.
-
-## ⚙️ Environment Setup
-
-This project requires **Node.js v12.x** and **npm v6.x** to ensure compatibility with `react-scripts@3.4.1` and React 16.
-
-### ✅ Installing Node.js via `nvm` (Recommended)
-
-1. **Install nvm (Node Version Manager)**
-   Open a terminal and run:
-
-   ```bash
-   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-   ```
-
-2. **Load `nvm` into your current shell session** (for zsh users):
-
-   ```bash
-   export NVM_DIR="$HOME/.nvm"
-   [ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
-   [ -s "$NVM_DIR/bash_completion" ] && source "$NVM_DIR/bash_completion"
-   ```
-
-   > **Tip:** Add the above lines to your `~/.zshrc` file to enable `nvm` automatically in every terminal session.
-
-3. **Install and use Node.js v12:**
-
-   ```bash
-   nvm install 12
-   nvm use 12
-   ```
-
-4. **Verify your Node.js and npm versions:**
-
-   ```bash
-   node -v   # should be v12.x.x
-   npm -v    # should be 6.x.x
-   ```
-
-## 📦 Installing Dependencies
-
-After setting up Node.js and npm:
+Node 22 (`nvm use 22`).
 
 ```bash
 npm install
+npm run dev       # http://localhost:5173, also open to phones in the same network
+npm run build     # type check, build/ and the text of the page in build/index.html
+npm run preview   # serves build/
+npm run photos    # small copies of the catalog photos, after new houses are added
 ```
 
-## 🚀 Running the App
+`/lab.html` on the dev server shows the 3D scene alone: `?at=story:0.5&look=stone&season=summer`.
+On the site itself `?season=summer`, `?season=winter` and `?scene=off` (no WebGL) show what other
+visitors get.
 
-Start the development server:
+## Code
 
-```bash
-npm start
-```
-
-The app will be available at `http://localhost:3000`.
-
-## 🛠️ Building for Production
-
-To create an optimized production build:
-
-```bash
-npm run build
-```
-
-With Node 17 or newer, `react-scripts@3` needs the legacy OpenSSL provider:
-
-```bash
-NODE_OPTIONS=--openssl-legacy-provider npm run build
-```
-
-The build output will be in the `build/` folder.
-
-## ☁️ Uploading Build to S3
-
-To upload the contents of the `build/` folder to an S3-compatible bucket, use the included Python script:
-
-### Prerequisites
-
-* Python 3
-* `boto3` installed:
-
-  ```bash
-  pip install boto3
-  ```
-
-### Script Location
-
-The script should be created as `upload_build_to_s3.py` in your project directory.
-
-### Script Usage
-
-The script is preconfigured to:
-
-* Use hardcoded AWS credentials and endpoint
-* Upload the `../folder/build` directory
-* Preserve folder structure
-
-You can modify the following variables in the script:
-
-```python
-AWS_ACCESS_KEY_ID = 'your-access-key-id'
-AWS_SECRET_ACCESS_KEY = 'your-secret-access-key'
-ENDPOINT_URL = 'https://your-endpoint.com'
-BUCKET_NAME = 'your-s3-bucket-name'
-LOCAL_DIR = '../folder/build'
-```
-
-### Running the Script
-
-```bash
-python upload_build_to_s3.py
-```
-
-Make sure the folder path and credentials are valid before running the script.
-
----
-
-For any issues or questions, feel free to open an issue or contribute!
+* `src/App.tsx`: the page, section by section, and the open cards. A house has its own address,
+  `?dom=bp-90`.
+* `src/ui/`: sections and components.
+* `src/content/`: texts, contacts, lumber and the floor plans of the houses.
+* `src/scene/`: the 3D house, drawn on one canvas behind the page.
+  * `parts.ts`, `house.ts`: the model of БП-90, beam by beam, in three materials.
+  * `plan.ts`: the drawing on the ground; `trees.ts`, `world.ts`, `details.ts`: everything around.
+  * `moods.ts`: colours of the materials, daylight, evening and night, winter and summer.
+  * `photo.ts`: where the camera of the real photo of БП-90 stood.
+  * `stage.ts`: camera moves and what happens at each point of the scroll.
+* `src/lib/`: the list of houses and prices, how photos fit their frames, dialogs, motion.
+* `src/fonts/`: Manrope (SIL Open Font License), the only font, served from the site itself.
+* The houses come from `home.json` in Object Storage, not from the code. That, the order form,
+  the domain and the deploy are described in `cloud/README.md`.

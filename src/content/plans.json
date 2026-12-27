@@ -1,0 +1,20 @@
+{
+  "КД-01": ["houses/dom1-6.jpg"],
+  "КД-02": ["houses/dom2-8.jpg", "houses/dom2-7.jpg"],
+  "КД-03": ["houses/dom3-9.jpg"],
+  "КД-04": ["houses/dom4-3.jpg"],
+  "КД-05": ["houses/dom5-5.jpg"],
+  "КД-06": ["houses/dom6-7.jpg"],
+  "КД-09": ["houses/dom9-4.jpg"],
+  "КД-11": ["houses/dom11-4.jpg"],
+  "КД-14": ["houses/dom14-6.jpg"],
+  "БП-100": ["home3/img36.jpg"],
+  "БП-101": ["home2/img26.jpg", "home2/img27.jpg"],
+  "БП-120": ["home7/img76.jpg", "home7/img77.jpg"],
+  "БП-140": ["home4/img46.jpg"],
+  "БП-150": ["home1/img17.jpg", "home1/img16.jpg"],
+  "БП-197": ["home5/img56.jpg", "home5/img57.jpg"],
+  "БП-200": ["home6/img67.jpg", "home6/img66.jpg"],
+  "БП-90": ["home8/img86.jpg"],
+  "БП-80": ["home9/img95.jpg", "home9/img96.jpg"]
+}

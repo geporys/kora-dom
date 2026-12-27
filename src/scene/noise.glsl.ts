@@ -1,0 +1,11 @@
+// Small value noise shared by the materials.
+export const NOISE = /* glsl */ `
+float hash11(float p) { p = fract(p * .1031); p *= p + 33.33; p *= p + p; return fract(p); }
+float hash21(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1., 0.)), f.x), mix(hash21(i + vec2(0., 1.)), hash21(i + vec2(1., 1.)), f.x), f.y);
+}
+float fbm(vec2 p) { return vnoise(p) * .55 + vnoise(p * 2.13 + 7.1) * .29 + vnoise(p * 4.37 + 3.7) * .16; }
+`;
