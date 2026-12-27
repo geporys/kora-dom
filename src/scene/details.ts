@@ -15,17 +15,19 @@ import {
   type IUniform,
 } from 'three';
 import { NOISE } from './noise.glsl';
-import { SKY, skyUniforms } from './world';
+import { SKY, type SkyUniforms } from './world';
 import { LENGTH, ROOF, TERRACE, WIDTH, roofTop, type Pane } from './house';
-import { houseUniforms } from './parts';
 
 // ---------------------------------------------------------------------------------------------
 // Snow lying on the roof: a soft slab that follows the slope and thins out at the edges.
 
-export const roofSnowUniforms = {
+export const makeSnowUniforms = () => ({
   uSnow: { value: 1 },
   uSnowColor: { value: new Color('#e9f1f8') },
-};
+});
+export type SnowUniforms = ReturnType<typeof makeSnowUniforms>;
+
+export type SnowSheet = { position: number[]; thick: number[]; index: number[] };
 
 const snowSheet = (side: 1 | -1, x0: number, x1: number, reach0: number, reach1: number) => {
   const nx = Math.round((x1 - x0) * 5);
@@ -62,7 +64,7 @@ const snowSheet = (side: 1 | -1, x0: number, x1: number, reach0: number, reach1:
   return { position, thick, index };
 };
 
-export const createRoofSnow = () => {
+export const createRoofSnow = (uniforms: SnowUniforms) => {
   const position: number[] = [];
   const thick: number[] = [];
   const index: number[] = [];
@@ -77,6 +79,10 @@ export const createRoofSnow = () => {
     thick.push(...sheet.thick);
     index.push(...sheet.index.map((i) => i + base));
   });
+  return snowMesh({ position, thick, index }, uniforms);
+};
+
+export const snowMesh = ({ position, thick, index }: SnowSheet, uniforms: SnowUniforms) => {
   // Normals of the finished surface.
   const full = position.map((v, i) => (i % 3 === 1 ? v + thick[(i - 1) / 3] : v));
   const shape = new BufferGeometry();
@@ -93,7 +99,7 @@ export const createRoofSnow = () => {
   const head = '#include <common>\nattribute float thick;\nuniform float uSnow;';
   const material = new MeshStandardMaterial({ roughness: 0.92, side: DoubleSide });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, roofSnowUniforms);
+    Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', head)
       .replace('#include <begin_vertex>', grow);
@@ -104,7 +110,7 @@ export const createRoofSnow = () => {
   material.customProgramCacheKey = () => 'roof-snow';
   const depth = new MeshDepthMaterial({ side: DoubleSide });
   depth.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, roofSnowUniforms);
+    Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', head)
       .replace('#include <begin_vertex>', grow);
@@ -121,14 +127,56 @@ export const createRoofSnow = () => {
 // ---------------------------------------------------------------------------------------------
 // Glass: reflects the sky by day, shows curtains and lamplight in the evening.
 
-export const glassUniforms: Record<string, IUniform> = {
-  uGlow: houseUniforms.uGlow,
-  uBuild: houseUniforms.uBuild,
-  uSpan: houseUniforms.uSpan,
-  uWarm: { value: new Color('#ffc887') },
+export type GlassUniforms = {
+  uGlow: IUniform;
+  uBuild: IUniform;
+  uSpan: IUniform;
+  // How much of the sky the glass shows, and how wide the curtains are.
+  uMirror?: IUniform;
+  uCurtain?: IUniform;
 };
 
-export const createGlass = (panes: Pane[], range: [number, number]) => {
+// A pane of any convex outline: its corners, and how far along the wall each of them is.
+export type GlassPane = {
+  corners: [number, number, number][];
+  along: number[];
+  normal: [number, number, number];
+  order: number;
+  lit: number;
+};
+
+// Windows of БП-90.
+export const createGlass = (
+  panes: Pane[],
+  range: [number, number],
+  sky: SkyUniforms,
+  uniforms: GlassUniforms
+) =>
+  glassMesh(
+    panes.map(({ c, w, h, dir, out, slope, order, lit }): GlassPane => {
+      const [left, right] = slope || [h, h];
+      const low = slope ? c[1] : c[1] - h / 2;
+      const at = (side: number, y: number): [number, number, number] =>
+        dir === 'x' ? [c[0] + (side * w) / 2, y, c[2]] : [c[0], y, c[2] + (side * w) / 2];
+      return {
+        corners: [at(-1, low), at(1, low), at(1, low + right), at(-1, low + left)],
+        along: [0, w, w, 0],
+        normal: dir === 'x' ? [0, 0, out] : [out, 0, 0],
+        order,
+        lit,
+      };
+    }),
+    range,
+    sky,
+    uniforms
+  );
+
+export const glassMesh = (
+  panes: GlassPane[],
+  range: [number, number],
+  sky: SkyUniforms,
+  { uGlow, uBuild, uSpan, uMirror = { value: 0.36 }, uCurtain = { value: 0.27 } }: GlassUniforms
+) => {
   const position: number[] = [];
   const normal: number[] = [];
   const uv: number[] = [];
@@ -136,28 +184,21 @@ export const createGlass = (panes: Pane[], range: [number, number]) => {
   const index: number[] = [];
   panes.forEach((pane, i) => {
     const base = position.length / 3;
-    const n = pane.dir === 'x' ? [0, 0, pane.out] : [pane.out, 0, 0];
-    const heights = pane.slope || [pane.h, pane.h];
-    [-1, 1].forEach((side, k) => {
-      [0, 1].forEach((top) => {
-        const along = (side * pane.w) / 2;
-        const y = pane.slope ? pane.c[1] + heights[k] * top : pane.c[1] + (top - 0.5) * pane.h;
-        position.push(
-          pane.dir === 'x' ? pane.c[0] + along : pane.c[0],
-          y,
-          pane.dir === 'x' ? pane.c[2] : pane.c[2] + along
-        );
-        normal.push(...n);
-        uv.push(k * pane.w, top * heights[k]);
-        info.push(
-          pane.w,
-          Math.max(...heights),
-          (pane.order - range[0]) / (range[1] - range[0]),
-          pane.lit + i
-        );
-      });
+    const left = Math.min(...pane.along);
+    const heights = pane.corners.map(([, y]) => y);
+    const low = Math.min(...heights);
+    pane.corners.forEach((corner, k) => {
+      position.push(...corner);
+      normal.push(...pane.normal);
+      uv.push(pane.along[k] - left, corner[1] - low);
+      info.push(
+        Math.max(...pane.along) - left,
+        Math.max(...heights) - low,
+        (pane.order - range[0]) / (range[1] - range[0]),
+        pane.lit + i
+      );
+      if (k > 1) index.push(base, base + k - 1, base + k);
     });
-    index.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
   });
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
@@ -167,7 +208,15 @@ export const createGlass = (panes: Pane[], range: [number, number]) => {
   geometry.setIndex(index);
   const material = new ShaderMaterial({
     side: DoubleSide,
-    uniforms: { ...skyUniforms, ...glassUniforms },
+    uniforms: {
+      ...sky,
+      uGlow,
+      uBuild,
+      uSpan,
+      uMirror,
+      uCurtain,
+      uWarm: { value: new Color('#ffc887') },
+    },
     vertexShader: /* glsl */ `
       attribute vec4 info;
       uniform float uBuild, uSpan;
@@ -188,7 +237,7 @@ export const createGlass = (panes: Pane[], range: [number, number]) => {
       varying vec3 vWorld, vNormalW;
       varying vec2 vAt;
       varying vec4 vInfo;
-      uniform float uGlow;
+      uniform float uGlow, uMirror, uCurtain;
       uniform vec3 uWarm;
       ${NOISE}
       ${SKY}
@@ -203,11 +252,11 @@ export const createGlass = (panes: Pane[], range: [number, number]) => {
         float trees = .17 + .1 * vnoise(vec2(side * 1.7, 2.)) + .07 * vnoise(vec2(side * 6., 5.));
         sky = mix(mix(uHorizon * .34, sky, .2), sky, smoothstep(trees - .02, trees + .03, r.y));
         float facing = 1. - abs(dot(view, n));
-        float mirror = .36 + .6 * pow(facing, 3.);
+        float mirror = uMirror + .6 * pow(facing, 3.);
         // Curtains at the sides, a dim room between them.
         float w = vInfo.x;
         float edge = min(vAt.x, w - vAt.x);
-        float curtain = smoothstep(.3, .24, edge / min(w, 1.9)) * step(1., w);
+        float curtain = smoothstep(uCurtain + .03, uCurtain - .03, edge / min(w, 1.9)) * step(1., w);
         float folds = .8 + .2 * sin(vAt.x * 62. + sin(vAt.y * 2.) * .7);
         vec3 room = mix(vec3(.055, .06, .062), vec3(.42, .41, .39) * folds, curtain * .8);
         float up = clamp(vAt.y / vInfo.y, 0., 1.);

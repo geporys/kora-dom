@@ -12,6 +12,7 @@ import {
   SRGBColorSpace,
   Vector3,
   Vector4,
+  type IUniform,
 } from 'three';
 import { NOISE } from './noise.glsl';
 
@@ -36,27 +37,32 @@ vec3 skyColor(vec3 d) {
 }
 `;
 
-export const skyUniforms = {
+// Every scene has its own set of uniforms: the page and an open house card show different days.
+export const makeSkyUniforms = () => ({
   uTop: { value: new Vector3() },
   uMiddle: { value: new Vector3() },
   uHorizon: { value: new Vector3() },
   uSunColor: { value: new Vector3() },
   uSunDir: { value: new Vector3(0, 1, 0) },
   uStars: { value: 0 },
+});
+export type SkyUniforms = ReturnType<typeof makeSkyUniforms>;
+
+export const setSky = (
+  uniforms: SkyUniforms,
+  { top, middle, horizon, halo }: { top: Color; middle: Color; horizon: Color; halo: Color }
+) => {
+  srgb(top, uniforms.uTop.value);
+  srgb(middle, uniforms.uMiddle.value);
+  srgb(horizon, uniforms.uHorizon.value);
+  srgb(halo, uniforms.uSunColor.value);
 };
 
-export const setSky = (top: Color, middle: Color, horizon: Color, sun: Color) => {
-  srgb(top, skyUniforms.uTop.value);
-  srgb(middle, skyUniforms.uMiddle.value);
-  srgb(horizon, skyUniforms.uHorizon.value);
-  srgb(sun, skyUniforms.uSunColor.value);
-};
-
-export const createSky = () => {
+export const createSky = (uniforms: SkyUniforms) => {
   const material = new ShaderMaterial({
     side: BackSide,
     depthWrite: false,
-    uniforms: skyUniforms,
+    uniforms,
     vertexShader: /* glsl */ `
       varying vec3 vDir;
       void main() {
@@ -91,7 +97,7 @@ export const createSky = () => {
 
 // ---------------------------------------------------------------------------------------------
 
-export const groundUniforms = {
+export const makeGroundUniforms = () => ({
   uGround: { value: new Color('#f3f7fa') },
   uGroundDark: { value: new Color('#dfe9f0') },
   uSparkle: { value: 1 },
@@ -102,7 +108,8 @@ export const groundUniforms = {
   // Where the house stands: the middle of the slab, half sizes.
   uSlab: { value: new Vector4(0, 0, 7.8, 4.1) },
   uGrass: { value: 0 },
-};
+});
+export type GroundUniforms = ReturnType<typeof makeGroundUniforms>;
 
 // Height of the ground: flat around the house, gentle drifts further out.
 const relief = (x: number, z: number) => {
@@ -114,7 +121,31 @@ const relief = (x: number, z: number) => {
   return k * k * (wave + 0.7) * 1.3;
 };
 
-export const createGround = () => {
+// How the house shades the ground and where light falls on it from the windows. By default this is
+// written for БП-90; a scene with another house brings its own code and uniforms.
+export type GroundShading = {
+  name: string;
+  head: string;
+  // Gives `shade` (0…1) and `glow` for the point g on the ground.
+  body: string;
+  uniforms?: Record<string, IUniform>;
+};
+const HOME: GroundShading = {
+  name: 'home',
+  head: '',
+  body: /* glsl */ `
+        float hd = boxDistance(g - uSlab.xy, uSlab.zw);
+        float shade = 1. - .5 * uHouseOn * exp(-max(hd, 0.) * .85);
+        float glow = 0.;
+        glow += pool(g, vec2(2.6, 4.1), vec2(0., 1.), 1.6, 4.4);
+        glow += pool(g, vec2(-1.2, 5.), vec2(0., 1.), .7, 2.6) * .8;
+        glow += pool(g, vec2(7.9, 0.), vec2(1., 0.), 3.6, 5.2) * 1.1;
+        glow += pool(g, vec2(-7.5, -2.), vec2(-1., 0.), 1., 3.6) * .8;
+        glow += pool(g, vec2(-7.5, 2.), vec2(-1., 0.), 1., 3.6) * .8;
+        glow += pool(g, vec2(2.8, -4.1), vec2(0., -1.), 1.5, 3.4) * .6;`,
+};
+
+export const createGround = (uniforms: GroundUniforms, shading: GroundShading = HOME) => {
   const geometry = new PlaneGeometry(320, 320, 150, 150);
   geometry.rotateX(-Math.PI / 2);
   const p = geometry.attributes.position as BufferAttribute;
@@ -129,7 +160,7 @@ export const createGround = () => {
   geometry.computeVertexNormals();
   const material = new MeshStandardMaterial({ roughness: 0.94, metalness: 0 });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, groundUniforms);
+    Object.assign(shader.uniforms, uniforms, shading.uniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vGround;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position;');
@@ -149,7 +180,8 @@ export const createGround = () => {
           float across = abs(dot(q, vec2(-dir.y, dir.x)));
           float spread = width + along * .55;
           return smoothstep(-.1, .4, along) * exp(-along * along / (reach * reach)) * smoothstep(spread, spread * .25, across);
-        }`
+        }
+        ${shading.head}`
       )
       .replace(
         '#include <color_fragment>',
@@ -165,25 +197,17 @@ export const createGround = () => {
       .replace(
         '#include <aomap_fragment>',
         /* glsl */ `
-        float hd = boxDistance(g - uSlab.xy, uSlab.zw);
-        float shade = 1. - .5 * uHouseOn * exp(-max(hd, 0.) * .85);
+        ${shading.body}
         // Snow scatters light: brighter in the sun and in the shade than a plain matt surface.
         reflectedLight.directDiffuse *= mix(1.75, 1.05, uGrass);
         reflectedLight.indirectDiffuse *= shade * mix(1.22, 1., uGrass);
         float twinkle = step(.9965, hash21(floor(g * 42.))) * uSparkle * smoothstep(34., 8., vFogDepth);
         reflectedLight.directDiffuse += reflectedLight.directDiffuse * twinkle * .9;
-        // Light from the windows on the ground.
-        float glow = 0.;
-        glow += pool(g, vec2(2.6, 4.1), vec2(0., 1.), 1.6, 4.4);
-        glow += pool(g, vec2(-1.2, 5.), vec2(0., 1.), .7, 2.6) * .8;
-        glow += pool(g, vec2(7.9, 0.), vec2(1., 0.), 3.6, 5.2) * 1.1;
-        glow += pool(g, vec2(-7.5, -2.), vec2(-1., 0.), 1., 3.6) * .8;
-        glow += pool(g, vec2(-7.5, 2.), vec2(-1., 0.), 1., 3.6) * .8;
-        glow += pool(g, vec2(2.8, -4.1), vec2(0., -1.), 1.5, 3.4) * .6;
+        // Light from the windows.
         totalEmissiveRadiance += uGlowColor * diffuseColor.rgb * glow * uGlowOn;`
       );
   };
-  material.customProgramCacheKey = () => 'ground';
+  material.customProgramCacheKey = () => `ground-${shading.name}`;
   const mesh = new Mesh(geometry, material);
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
@@ -192,15 +216,16 @@ export const createGround = () => {
 
 // ---------------------------------------------------------------------------------------------
 
-export const flakeUniforms = {
+export const makeFlakeUniforms = () => ({
   uTime: { value: 0 },
   uCenter: { value: new Vector3() },
   uSize: { value: 1 },
   uAmount: { value: 1 },
   uTint: { value: new Vector3(1, 1, 1) },
-};
+});
+export type FlakeUniforms = ReturnType<typeof makeFlakeUniforms>;
 
-export const createFlakes = (count: number) => {
+export const createFlakes = (count: number, uniforms: FlakeUniforms) => {
   const geometry = new BufferGeometry();
   const seeds = new Float32Array(count * 4);
   for (let i = 0; i < seeds.length; i += 1) seeds[i] = Math.random();
@@ -209,7 +234,7 @@ export const createFlakes = (count: number) => {
   const material = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: flakeUniforms,
+    uniforms,
     vertexShader: /* glsl */ `
       attribute vec4 seed;
       uniform float uTime, uSize, uAmount;

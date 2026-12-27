@@ -1,23 +1,11 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Area, Cue, Stage } from '../scene/stage';
 import type { Season } from '../scene/moods';
+import { isLocked } from './dialog';
 import { reducedMotion } from './motion';
+import { asked, canDraw } from './webgl';
 
 export type SceneState = 'loading' | 'ready' | 'off';
-
-// ?scene=off and ?season=summer show what other visitors get: no WebGL, another half of the year.
-const asked = (name: string) => new URLSearchParams(window.location.search).get(name);
-
-const canDraw = () => {
-  if (asked('scene') === 'off') return false;
-  try {
-    const context = document.createElement('canvas').getContext('webgl2');
-    context?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(context);
-  } catch {
-    return false;
-  }
-};
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -49,7 +37,8 @@ export const useStage = (
     const form = find(order, '.form');
 
     const cue = (): Cue | null => {
-      if (document.hidden) return null;
+      // Under an open card the picture stands still: the card may draw a house of its own.
+      if (document.hidden || isLocked()) return null;
       const w = window.innerWidth;
       const h = window.innerHeight;
       // One column, as in styles.css: the house is above the text, not beside it.

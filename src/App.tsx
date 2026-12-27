@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Board } from './content/data';
-import { slugOf, useHomes, type Home, type Material } from './lib/homes';
+import { modelOf, slugOf, useHomes, type Home, type Material } from './lib/homes';
 import { afterExit, reducedMotion, usePresence } from './lib/motion';
 import { nb } from './lib/typo';
 import { useStage } from './lib/useStage';
 import type { Look } from './scene/moods';
-import { Catalog, type MaterialFilter } from './ui/Catalog';
+import { Catalog, type MaterialFilter, type OpenHouse } from './ui/Catalog';
 import { Footer } from './ui/Footer';
 import { Header } from './ui/Header';
 import { Hero } from './ui/Hero';
@@ -37,11 +37,13 @@ const scrollToId = (id: string) =>
     block: 'start',
   });
 
-const houseInAddress = () => new URLSearchParams(window.location.search).get('dom');
-const addressWith = (slug: string | null) => {
+const inAddress = (name: string) => new URLSearchParams(window.location.search).get(name);
+const addressWith = (slug: string | null, inModel = false) => {
   const url = new URL(window.location.href);
+  url.searchParams.delete('dom');
+  url.searchParams.delete('view');
   if (slug) url.searchParams.set('dom', slug);
-  else url.searchParams.delete('dom');
+  if (slug && inModel) url.searchParams.set('view', '3d');
   return url;
 };
 
@@ -57,6 +59,7 @@ export const App = () => {
   const [toastOpen, setToastOpen] = useState(false);
   const [toastMounted, toastShown] = usePresence(toastOpen);
   const house = useDialogItem<Home>();
+  const [inModel, setInModel] = useState(false);
   const lumber = useDialogItem<Board>();
   const { show: showHouse, hide: hideHouse } = house;
 
@@ -65,10 +68,12 @@ export const App = () => {
     stage.current?.setLook(next);
   };
 
-  // A house has its own address (?dom=bp-90): the link can be sent, and Back closes the card.
-  const openHouse = useCallback(
-    (home: Home, picture?: HTMLElement | null) => {
-      window.history.pushState({ dom: true }, '', addressWith(slugOf(home)));
+  // A house has its own address (?dom=bp-90, with &view=3d for its model): the link can be
+  // sent, and Back closes the card.
+  const openHouse: OpenHouse = useCallback(
+    (home, picture, withModel = false) => {
+      window.history.pushState({ dom: true }, '', addressWith(slugOf(home), withModel));
+      setInModel(withModel);
       if (!picture || !document.startViewTransition || reducedMotion()) {
         showHouse(home);
         return;
@@ -85,6 +90,10 @@ export const App = () => {
     },
     [showHouse]
   );
+  const showModel = (on: boolean) => {
+    setInModel(on);
+    window.history.replaceState(window.history.state, '', addressWith(inAddress('dom'), on));
+  };
   const closeHouse = useCallback(() => {
     if (window.history.state?.dom) window.history.back();
     else {
@@ -96,12 +105,14 @@ export const App = () => {
   useEffect(() => {
     if (!homes) return undefined;
     const follow = () => {
-      const slug = houseInAddress();
+      const slug = inAddress('dom');
       const home = slug && homes.find((item) => slugOf(item) === slug);
-      if (home) showHouse(home);
-      else hideHouse();
+      if (home) {
+        setInModel(inAddress('view') === '3d' && Boolean(modelOf(home)));
+        showHouse(home);
+      } else hideHouse();
     };
-    if (houseInAddress()) follow();
+    if (inAddress('dom')) follow();
     window.addEventListener('popstate', follow);
     return () => window.removeEventListener('popstate', follow);
   }, [homes, showHouse, hideHouse]);
@@ -176,6 +187,8 @@ export const App = () => {
           key={house.item.id}
           home={house.item}
           preferred={material === 'all' ? look : material}
+          inModel={inModel}
+          onModel={showModel}
           shown={house.shown}
           onClose={closeHouse}
           onOrder={order(closeHouse)}

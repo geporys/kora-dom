@@ -18,7 +18,7 @@ import type { Part } from './house';
 export type Uniforms = Record<string, IUniform>;
 
 // Shared by every mesh of the house.
-export const houseUniforms = {
+export const makeHouseUniforms = () => ({
   // 0…1: how much of the house is built.
   uBuild: { value: 1 },
   // The share of the build one part takes.
@@ -31,7 +31,8 @@ export const houseUniforms = {
   uRoofOn: { value: 1 },
   uPal: { value: Array.from({ length: 7 }, () => new Color(1, 1, 1)) },
   uGlow: { value: 0 },
-};
+});
+export type HouseUniforms = ReturnType<typeof makeHouseUniforms>;
 
 const VERTEX_HEAD = /* glsl */ `
 attribute vec3 inset;
@@ -266,6 +267,7 @@ const seeded = (seed: number) => {
 export type Pose = [number, number, number, number];
 
 export type PartsOptions = {
+  uniforms: HouseUniforms;
   bevel: number;
   roughness: number;
   // Where the parts lie in the stacks.
@@ -274,7 +276,10 @@ export type PartsOptions = {
   range: [number, number];
 };
 
-export const partsMesh = (parts: Part[], { bevel, roughness, stack, range }: PartsOptions) => {
+export const partsMesh = (
+  parts: Part[],
+  { uniforms: shared, bevel, roughness, stack, range }: PartsOptions
+) => {
   const box = boxGeometry(bevel);
   const geometry = new InstancedBufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(box.position), 3));
@@ -317,7 +322,7 @@ export const partsMesh = (parts: Part[], { bevel, roughness, stack, range }: Par
   geometry.setAttribute('iP', new InstancedBufferAttribute(p, 2));
 
   const own = { uSweep: { value: { x: 1, y: 1 } } };
-  const uniforms: Uniforms = { ...houseUniforms, ...own };
+  const uniforms: Uniforms = { ...shared, ...own };
   const material = new MeshStandardMaterial({ roughness, metalness: 0 });
   material.onBeforeCompile = (shader) => patch(uniforms, shader);
   material.customProgramCacheKey = () => 'parts';

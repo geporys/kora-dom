@@ -129,7 +129,7 @@ const spruce = (seed: number, tiers: number, density: number) => {
   return geometry;
 };
 
-export const treeUniforms = {
+export const makeTreeUniforms = () => ({
   uSnowOn: { value: 1 },
   uDark: { value: new Color('#14291f') },
   uTip: { value: new Color('#3d6a4c') },
@@ -138,7 +138,8 @@ export const treeUniforms = {
   uEye: { value: new Vector2(0, 1) },
   uEyeDist: { value: 30 },
   uTime: { value: 0 },
-};
+});
+export type TreeUniforms = ReturnType<typeof makeTreeUniforms>;
 
 const SINK = /* glsl */ `
 uniform vec2 uEye;
@@ -163,10 +164,10 @@ vec3 sway(vec3 p) {
 
 export type TreeSpot = { x: number; z: number; height: number };
 
-const makeMaterial = () => {
+const makeMaterial = (uniforms: TreeUniforms) => {
   const material = new MeshStandardMaterial({ roughness: 0.95, metalness: 0, side: DoubleSide });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, treeUniforms);
+    Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -206,10 +207,10 @@ const makeMaterial = () => {
   return material;
 };
 
-const makeDepth = () => {
+const makeDepth = (uniforms: TreeUniforms) => {
   const depth = new MeshDepthMaterial({ side: DoubleSide });
   depth.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, treeUniforms);
+    Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${SINK}`)
       .replace('#include <begin_vertex>', 'vec3 transformed = sway(position) * treeScale();');
@@ -218,9 +219,15 @@ const makeDepth = () => {
   return depth;
 };
 
-const forest = (geometry: BufferGeometry, spots: TreeSpot[], seed: number, shadow: boolean) => {
+const forest = (
+  uniforms: TreeUniforms,
+  geometry: BufferGeometry,
+  spots: TreeSpot[],
+  seed: number,
+  shadow: boolean
+) => {
   const random = seeded(seed);
-  const material = makeMaterial();
+  const material = makeMaterial(uniforms);
   const own = geometry.clone();
   const tree = new Float32Array(spots.length * 2);
   spots.forEach((_, i) => tree.set([mix(0.72, 1.18, random()), random()], i * 2));
@@ -238,13 +245,13 @@ const forest = (geometry: BufferGeometry, spots: TreeSpot[], seed: number, shado
   mesh.frustumCulled = false;
   mesh.castShadow = shadow;
   mesh.receiveShadow = shadow;
-  if (shadow) mesh.customDepthMaterial = makeDepth();
+  if (shadow) mesh.customDepthMaterial = makeDepth(uniforms);
   return mesh;
 };
 
 // Trees around the house: a few close ones that throw shadows, then a dense belt that fades into
-// the mist.
-export const createForest = (rich: boolean) => {
+// the mist. `glade` keeps one side open: the page shows stacks of timber there.
+export const createForest = (uniforms: TreeUniforms, rich: boolean, glade = true) => {
   const random = seeded(90125);
   const near: TreeSpot[] = [];
   const far: TreeSpot[] = [];
@@ -275,7 +282,7 @@ export const createForest = (rich: boolean) => {
     const x = Math.cos(a) * r * 1.05;
     const z = Math.sin(a) * r;
     // Keep the stacks and the view of them open.
-    if (x > -6 && x < 22 && z > 4 && z < 24) continue;
+    if (glade && x > -6 && x < 22 && z > 4 && z < 24) continue;
     if (clear(x, z, near, 3.4)) near.push({ x, z, height: mix(7, 14, random()) });
   }
   const wanted = rich ? 330 : 190;
@@ -289,8 +296,8 @@ export const createForest = (rich: boolean) => {
   const detail = rich ? 17 : 13;
   const half = Math.ceil(near.length / 2);
   return [
-    forest(spruce(11, detail, rich ? 13 : 11), near.slice(0, half), 5, true),
-    forest(spruce(29, detail + 2, rich ? 12 : 10), near.slice(half), 7, true),
-    forest(spruce(53, rich ? 15 : 12, 7), far, 9, false),
+    forest(uniforms, spruce(11, detail, rich ? 13 : 11), near.slice(0, half), 5, true),
+    forest(uniforms, spruce(29, detail + 2, rich ? 12 : 10), near.slice(half), 7, true),
+    forest(uniforms, spruce(53, rich ? 15 : 12, 7), far, 9, false),
   ];
 };
