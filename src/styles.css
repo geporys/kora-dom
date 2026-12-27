@@ -336,14 +336,18 @@ button {
   opacity: 1;
 }
 /* No WebGL: a still picture, and the story is a plain block. The same block without scripts. */
-.scene.is-off {
+:is(.scene.is-off, html:not(.js) .scene) {
   background: #eaf1f5 url('./img/works/poster.webp') center / cover;
 }
 .scene.is-off canvas {
   display: none;
 }
-.scene.is-off ~ main .order {
+:is(.scene.is-off ~ main, html:not(.js) main) .order {
   background: var(--night);
+}
+/* The catalog is loaded by a script, so without it there is nothing to filter or to wait for. */
+html:not(.js) :is(.filters, .skeleton) {
+  display: none;
 }
 :is(.scene.is-off ~ main, html:not(.js) main) {
   .story,
@@ -1147,6 +1151,20 @@ main,
 .faq__a > div {
   overflow: hidden;
 }
+/* Without scripts the questions cannot be opened, so all the answers are in view. */
+html:not(.js) #questions {
+  .faq__item {
+    display: block !important;
+  }
+  .faq__a {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .faq__sign,
+  .more {
+    display: none;
+  }
+}
 .faq__a p {
   max-width: 860px;
   padding: 0 48px 28px 0;
@@ -1892,7 +1910,7 @@ main,
 
 /* One column: phones and upright tablets. The same width is in lib/useStage.ts. */
 @media (max-width: 860px) {
-  .scene.is-off {
+  :is(.scene.is-off, html:not(.js) .scene) {
     background-image: url('./img/works/poster-tall.webp');
   }
   .header {

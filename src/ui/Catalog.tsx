@@ -149,11 +149,21 @@ export const Catalog = ({ homes, failed, material, onMaterial, onOpen }: Catalog
           </p>
         )}
         {!homes && !failed && (
-          <div className="cards" aria-hidden="true">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <div className="skeleton" key={i} />
-            ))}
-          </div>
+          <>
+            <noscript>
+              <p className="empty">
+                {nb(
+                  'Каталог откроется, если включить JavaScript. О проектах расскажем по телефону'
+                )}{' '}
+                <PhoneLink />.
+              </p>
+            </noscript>
+            <div className="cards" aria-hidden="true">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div className="skeleton" key={i} />
+              ))}
+            </div>
+          </>
         )}
         {homes && !found.length && (
           <p className="empty">
