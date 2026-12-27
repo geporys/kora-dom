@@ -33,14 +33,18 @@ type_of() {
   esac
 }
 
+# A failed upload stops the script, so index.html stays the old one.
 put() {
-  yc storage s3 cp "$1" "s3://$BUCKET/$1" --content-type "$(type_of "$1")" --cache-control "$2" >/dev/null
+  yc storage s3 cp "$1" "s3://$BUCKET/$1" --content-type "$(type_of "$1")" --cache-control "$2" >/dev/null || {
+    echo "FAILED $1" >&2
+    return 1
+  }
   echo "ok $(type_of "$1") $1"
 }
 
 # Several at a time: there are a few hundred pictures.
 put_all() {
-  find "$1" -type f | sort | xargs -P 8 -I{} bash -c 'put "$1" "$2"' _ {} "$2"
+  find "$1" -type f | sort | xargs -P 4 -I{} bash -c 'put "$1" "$2"' _ {} "$2"
 }
 export BUCKET
 export -f type_of put
